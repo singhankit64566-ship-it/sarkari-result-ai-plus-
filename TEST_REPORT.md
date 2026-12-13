@@ -22,3 +22,6 @@ Ran nine backend tests and the disposable PostgreSQL suite. Applied the Supabase
 
 ## Hosted schema check • 13 December 2026
 Verified migration 20261213052201 on the designated project. Confirmed 12 tables with RLS and 12 policies, both board registrations and zero published events. The anon, authenticated and service_role roles had no schema usage. The runtime role can insert jobs and cannot delete events. Supabase security advisor returned no findings at check time. This verifies database configuration only. The application has yet to connect as a dedicated runtime login.
+
+## 0.2.2
+Ten backend tests and disposable PostgreSQL tests passed. The managed startup check rejected an owner login and accepted the limited test login. The Python launcher was exercised on Linux in both modes using a production Next build and Chromium sign-in. SSC returned 10 supported notices and one document reached the pending queue before shutdown. BPSC returned HTTP 503 during this run. No live publication or hosted database writes occurred. The Windows .cmd wrapper has not been executed on Windows.

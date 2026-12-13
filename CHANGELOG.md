@@ -11,3 +11,6 @@ Added Supabase CLI configuration, a private database migration and managed runti
 
 ### Hosted schema
 Applied the private database baseline and matched the migration filename to the hosted history. No application credentials are included.
+
+## 0.2.2
+Added Start-Windows.cmd, a local launcher for practice and live monitoring, startup checks, automatic browser opening and a managed database privilege check. Local modes exclude hosted credentials. No schema change.

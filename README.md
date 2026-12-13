@@ -1,8 +1,14 @@
-# SarkariPulse AI • 0.2.1
+# SarkariPulse AI • 0.2.2
 A local pilot for Indian exam notices. The Next.js site shows only reviewer-published events in live mode. Nothing here deploys an external service automatically. See TEST_REPORT.md and BUGS.md before use.
 
 ## First run on Windows
-Install Python 3.12 and Node.js 24 with npm. Open PowerShell inside the extracted project folder.
+Install Python 3.12 with the Python Launcher and Node.js 24 with npm. Download the ZIP from GitHub, extract all files and open the folder containing this README. Double-click **Start-Windows.cmd**. First startup requires internet and can take a few minutes. Keep the terminal open.
+
+1. Press **1** for a practice website. Try searching and saving an exam. Open the review desk and use the temporary reviewer token from the terminal.
+2. Press **2** for local monitoring. This opens the review desk. Refresh the queue after the first poll. Public pages are empty until you approve real records. The worker checks SSC every 15 minutes and BPSC every 30 minutes after a successful poll. OCR of scans requires Poppler and Tesseract on PATH. For bilingual OCR install Hindi and English data and set OCR_LANG=hin+eng.
+3. Stop the app using Ctrl+C. The temporary token changes each time. Both modes use local SQLite in separate directories. Neither mode uses Supabase or an AI service. Monitoring stops when the launcher closes or the laptop sleeps.
+
+If running manually instead, open PowerShell in the extracted folder. Add --live to the last command for monitoring.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -18,7 +24,7 @@ python3 -m venv .venv
 .venv/bin/python preview.py
 ```
 
-Open http://127.0.0.1:3000 and use the temporary token printed locally for /admin. Ctrl+C stops the preview. This mode uses data/practice, installs frontend dependencies on first use and builds the site. It skips monitoring and provider calls. The separate HTML preview runs without installation and covers the student UI only. Open it in a browser with JavaScript enabled.
+Open http://127.0.0.1:3000 and use the temporary token printed locally for /admin. Ctrl+C stops the preview. Default practice mode uses data/practice, installs frontend dependencies on first use and builds the site. It skips monitoring and provider calls. The separate HTML preview runs without installation and covers the student UI only. Open it in a browser with JavaScript enabled.
 
 ## Try the review workflow
 1. On the home page filter by SSC, save an exam and inspect the saved list. Open the graduate sample to see a deadline change.

@@ -235,3 +235,32 @@ def test_queue_pages():
     assert pages[-1]["total"] == 165 and len(pages[-1]["notices"]) == 15
     assert client.get("/api/admin?search=%25", headers=auth).json()["total"] == 0
     assert client.get("/api/admin?page=0", headers=auth).status_code == 422
+
+
+def test_local_launcher(monkeypatch):
+    from preview import local_env
+
+    for key in (
+        "ADMIN_TOKEN",
+        "DATABASE_URL",
+        "AI_URL",
+        "AI_KEY",
+        "SUPABASE_ACCESS_TOKEN",
+        "PGPASSWORD",
+    ):
+        monkeypatch.setenv(key, "test")
+    for live in (False, True):
+        env = local_env(live)
+        assert env["DEMO"] == str(int(not live))
+        assert env["PULSE_DB_MODE"] == "local"
+        assert not set(env).intersection(
+            {
+                "ADMIN_TOKEN",
+                "DATABASE_URL",
+                "AI_URL",
+                "AI_KEY",
+                "SUPABASE_ACCESS_TOKEN",
+                "PGPASSWORD",
+            }
+        )
+    assert local_env(False)["DATA_DIR"] != local_env(True)["DATA_DIR"]

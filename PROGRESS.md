@@ -4,3 +4,6 @@ The local pilot has two official adapters, reviewer publication, searchable queu
 The source is tracked on GitHub. Supabase migration 20261213052201_private_pulse was applied to the designated hosted project. It contains only the SSC and BPSC source registrations as initial data. Check migration history before deploying to other environments. Do not replay the baseline against an existing schema.
 
 Remaining work includes provisioning a restricted runtime login via a secure secret store, configuring the API and worker in managed mode and testing their live connection. No hosted polling process, paid AI provider or public website has been activated. Keep the release private until acceptance gates are met.
+
+## 0.2.2
+Added a Windows launcher with separate practice and live-local modes. Managed startup now checks database privileges. The hosted application still needs private hosting and runtime credentials. The Windows batch wrapper needs a test on Windows.

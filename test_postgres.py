@@ -104,6 +104,12 @@ if __name__ == "__main__":
                 )
                 conn.execute("grant sarkaripulse_runtime to app_test")
             os.environ["PULSE_DB_MODE"] = "managed"
+            try:
+                api.init()
+            except RuntimeError as error:
+                assert "restricted runtime" in str(error)
+            else:
+                raise AssertionError("Managed startup accepted the database owner")
             os.environ["DATABASE_URL"] = os.environ["DATABASE_URL"].replace(
                 "pulse:", "app_test:"
             )

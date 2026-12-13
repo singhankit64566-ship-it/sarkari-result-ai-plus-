@@ -64,6 +64,25 @@ def init():
             # A missing migration or incomplete privileges must not trigger DDL.
             if q("select current_schema() as name")[0]["name"] != "sarkaripulse":
                 raise RuntimeError("Private schema unavailable")
+            permissions = q("""
+                select pg_has_role(current_user,'sarkaripulse_runtime','USAGE') as member,
+                       has_schema_privilege(current_user,'sarkaripulse','CREATE') as ddl,
+                       has_table_privilege(current_user,'events','DELETE') as can_delete,
+                       has_table_privilege(current_user,'jobs','INSERT') as can_queue,
+                       (select count(*) from pg_tables where schemaname='sarkaripulse' and rowsecurity) as protected,
+                       (select rolsuper or rolbypassrls from pg_roles where rolname=current_user) as bypass
+            """)[0]
+            if (
+                not permissions["member"]
+                or not permissions["can_queue"]
+                or permissions["ddl"]
+                or permissions["can_delete"]
+                or permissions["bypass"]
+                or permissions["protected"] < 12
+            ):
+                raise RuntimeError(
+                    "Use the restricted runtime login and verify the private migration"
+                )
             q("select org from sources limit 1")
             q("select decision from decision_notes limit 1")
             return
