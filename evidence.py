@@ -1,5 +1,6 @@
 import os, json, re, httpx
 from datetime import date
+from candidates import iso_dates
 from typing import Literal
 from pydantic import BaseModel, Field, ConfigDict
 from db import db, now, dump
@@ -45,15 +46,7 @@ def verify(facts, docs):
             raise ValueError(key)
         if key in ("start", "deadline", "exam", "cutoff"):
             d = date.fromisoformat(v)
-            if v != d.isoformat() or not any(
-                t in c.quote
-                for t in [
-                    v,
-                    d.strftime("%d.%m.%Y"),
-                    d.strftime("%d/%m/%Y"),
-                    d.strftime("%d-%m-%Y"),
-                ]
-            ):
+            if v != d.isoformat() or v not in set(iso_dates(c.quote)):
                 raise ValueError("Date unsupported: " + key)
         elif v not in c.quote:
             raise ValueError("Value absent from quote: " + key)

@@ -14,3 +14,6 @@ Applied the private database baseline and matched the migration filename to the 
 
 ## 0.2.2
 Added Start-Windows.cmd, a local launcher for practice and live monitoring, startup checks, automatic browser opening and a managed database privilege check. Local modes exclude hosted credentials. No schema change.
+
+## 0.3.0
+Added bilingual label recognition, document and page references, conflicting value alerts and manual OCR checks in the review desk. Added device-local application statuses, progress filters and changed deadline acknowledgement. Existing database schemas and hosted services are unchanged.

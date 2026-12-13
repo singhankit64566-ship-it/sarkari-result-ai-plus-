@@ -1,4 +1,4 @@
-# SarkariPulse AI • 0.2.2
+# SarkariPulse AI • 0.3.0
 A local pilot for Indian exam notices. The Next.js site shows only reviewer-published events in live mode. Nothing here deploys an external service automatically. See TEST_REPORT.md and BUGS.md before use.
 
 ## First run on Windows
@@ -44,3 +44,8 @@ Follow DEPLOYMENT.md for private operation. In live mode initialize with python 
 
 ## Managing publications in 0.2
 Search the review desk by board, headline or slug. Choose a status and press Find notices. Open a published record, enter a private reason and select Withdraw exam. Confirm only when the entire exam and all revisions should be hidden, including the RSS and sitemap entries on subsequent requests. The Withdrawn filter finds hidden records. Review the latest snapshot before restoring. Restore exam makes all previously published revisions accessible again. Corrections alone do not lift a hold. Use the latest version of this application with the updated database. Older releases ignore holds and must not serve public traffic.
+
+## Try the 0.3 features
+Save an exam and open **Saved**. Choose Interested, Preparing, Applied or Not applying. The status and last reviewed closing date stay in the current browser for that mode. A changed date appears until you select **Mark reviewed**. Applied and skipped records are excluded from the action list. Marking an exam Applied does not send an application. Removing the bookmark also removes its progress. Use the same browser and local URL on each visit.
+
+Open **Admin** and inspect a notice. **Suggested facts** scans extracted page text locally, without an AI key. Use **Locate text** to highlight the original excerpt, check the linked PDF, then **Add** or **Replace**. Alternative values remain visible. Check warnings on OCR pages. No selection publishes automatically. A fresh practice database includes an Assistant Engineer sample with English and Hindi labels. Existing practice databases keep their original fixtures and decisions.

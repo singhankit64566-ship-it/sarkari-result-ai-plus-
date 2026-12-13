@@ -264,3 +264,85 @@ def test_local_launcher(monkeypatch):
             }
         )
     assert local_env(False)["DATA_DIR"] != local_env(True)["DATA_DIR"]
+
+
+def test_local_candidates():
+    from candidates import candidates
+    from evidence import Citation
+
+    docs = [
+        {
+            "pages": [
+                dict(
+                    page=1,
+                    method="ocr",
+                    text="आवेदन करने की अंतिम तिथि: ०२.०४.२०२७\nकुल रिक्त पद: 40\nआवेदन शुल्क: ₹100",
+                )
+            ]
+        },
+        {
+            "pages": [
+                dict(
+                    page=1,
+                    method="native",
+                    text="Advertisement No. 20/27\nTotal vacancies: 40",
+                ),
+                dict(
+                    page=2,
+                    method="native",
+                    text="Application deadline: 5/4/2027\nQualification: Graduate",
+                ),
+            ]
+        },
+    ]
+    results = candidates(docs)["fields"]
+    assert [x["value"] for x in results["deadline"]] == ["2027-04-02", "2027-04-05"]
+    assert results["deadline"][1]["doc"] == 2 and results["deadline"][1]["page"] == 2
+    assert results["deadline"][0]["method"] == "ocr"
+    assert len(results["vacancies"]) == 1 and results["fee"][0]["value"] == "₹100"
+    for k, rows in results.items():
+        for item in rows:
+            verify(
+                {k: Citation(**{key: v for key, v in item.items() if key != "method"})},
+                docs,
+            )
+
+
+def test_ambiguous_lines_are_withheld():
+    from candidates import extract_line, iso_dates
+
+    for line in [
+        "Exam date: 31/02/2027",
+        "Total vacancies: 45 to 50",
+        "Last date for payment: 12-10-2027",
+        "Application deadline: 12-10-2027 to 13-10-2027",
+        "Fee payment deadline: 01-04-2027",
+        "Application deadline: cancelled",
+        "Total vacancies: 8,000",
+    ]:
+        assert extract_line(line) is None
+    assert list(iso_dates("deadline: 101.02.2027")) == []
+
+
+def test_private_excerpts(monkeypatch):
+    import demo
+
+    monkeypatch.setenv("DEMO", "1")
+    demo.seed()
+    url = "/api/admin/sample8"
+    assert client.get(url).status_code == 401
+    info = client.get(url, headers=auth).json()
+    assert info["candidates"]["fields"]["vacancies"][0]["value"] == "24"
+    assert "vacancies" not in info["entry"]["facts"]
+    assert "candidates" not in client.get("/api/catalog").text
+
+
+def test_wrapped_subject_and_uncertain_scan():
+    from candidates import candidates
+
+    text = "Subject: - Tentative answer keys\nfor exam A.\nMore details.\nआवेदन करने की अंतिम तिथि -23-t22026"
+    result = candidates([dict(pages=[dict(page=1, text=text, method="ocr")])])
+    c = result["fields"]["summary"][0]
+    assert c["value"] == "Tentative answer keys\nfor exam A." and c["quote"] in text
+    assert "deadline" not in result["fields"]
+    assert len(result["uncertain"]) == 1 and not result["uncertain"][0]["value"]

@@ -1,4 +1,5 @@
 "use client";
+import { ProgressEditor, useProgress, steps } from "./tracker";
 import { useState, useEffect } from "react";
 import { Catalog, Notice, stages, route, date } from "./data";
 import {
@@ -17,7 +18,7 @@ const info: Record<string, string> = {
   About:
     "SarkariPulse AI is an independent examination guide. We collect public SSC and BPSC notices and require human review before publication.",
   Privacy:
-    "Bookmarks are stored in this browser. Remove them using the bookmark control or clear site data. We do not ask for identity documents.",
+    "Bookmarks and application progress are stored in this browser. Remove them using the bookmark control or clear site data. We do not ask for identity documents.",
   Disclaimer:
     "This independent service is unaffiliated with government agencies. Check the original notice and any subsequent corrections before acting.",
   Terms:
@@ -47,9 +48,11 @@ export default function Portal({
     [saved, save] = useState<string[]>([]),
     [ready, R] = useState(false);
   const key = data.demo ? "saved-demo" : "saved";
+  const progress = useProgress(key + "-progress");
   useEffect(() => {
     try {
-      save(JSON.parse(localStorage.getItem(key) || "[]"));
+      const raw = JSON.parse(localStorage.getItem(key) || "[]");
+      save(Array.isArray(raw) ? raw.filter((x) => typeof x === "string") : []);
     } catch {
       save([]);
     } finally {
@@ -66,6 +69,9 @@ export default function Portal({
       deadline = day(n);
     return (
       (!savedOnly || saved.includes(n.slug)) &&
+      (!savedOnly ||
+        !progress.filter ||
+        progress.status(n) === progress.filter) &&
       (!org || org === n.org) &&
       (!stage || stage === n.stage) &&
       (!state || state === f.state?.value) &&
@@ -96,6 +102,10 @@ export default function Portal({
     );
   });
   const deadlines = filtered
+    .filter(
+      (n) =>
+        !savedOnly || !["Applied", "Not applying"].includes(progress.status(n)),
+    )
     .filter((n) => day(n) >= today && n.stage !== "Cancelled")
     .sort((a, b) => day(a).localeCompare(day(b)));
   const list =
@@ -116,6 +126,14 @@ export default function Portal({
         aria-pressed={on}
         aria-label={(on ? "Remove " : "Save ") + n.name}
         onClick={() => {
+          if (
+            on &&
+            progress.status(n) !== "Interested" &&
+            !window.confirm("Remove this bookmark and its application status?")
+          )
+            return;
+          if (on) progress.remove(n);
+          else progress.change(n, "Interested");
           const a = on
             ? saved.filter((x) => x !== n.slug)
             : saved.concat(n.slug);
@@ -153,6 +171,7 @@ export default function Portal({
     );
   }
   function reset() {
+    progress.choose("");
     Q("");
     S("");
     O("");
@@ -308,7 +327,7 @@ export default function Portal({
                 {home
                   ? "Search official notices, follow results and keep track of deadlines."
                   : savedOnly
-                    ? "Bookmarks on this device. Select the bookmark icon to remove an exam."
+                    ? "Track applications on this device. Changing your status does not submit a form."
                     : "Browse announcements and check the original documents."}
               </p>
               <form
@@ -331,6 +350,29 @@ export default function Portal({
                 <button>Search</button>
               </form>
             </section>
+            {progress.warning && <p role="alert">{progress.warning}</p>}
+            {savedOnly && ready && (
+              <div className="trackerTabs" aria-label="Application progress">
+                {["", ...steps].map((step) => (
+                  <button
+                    key={step}
+                    aria-pressed={progress.filter === step}
+                    onClick={() => progress.choose(step)}
+                  >
+                    {step || "All saved"}{" "}
+                    <b>
+                      {
+                        all.filter(
+                          (x) =>
+                            saved.includes(x.slug) &&
+                            (!step || progress.status(x) === step),
+                        ).length
+                      }
+                    </b>
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="grid" id="results">
               <section className="card feed">
                 <div className="bar heading">
@@ -400,7 +442,7 @@ export default function Portal({
                           ? "No matching notices"
                           : "No reviewed notices yet"}
                     </h3>
-                    {savedOnly || !all.length ? (
+                    {(savedOnly && !saved.length) || !all.length ? (
                       <a href="/">Browse home →</a>
                     ) : (
                       <button onClick={reset}>Clear search and filters</button>
@@ -408,27 +450,41 @@ export default function Portal({
                   </div>
                 ) : (
                   list.map((v) => (
-                    <div className="row" key={v.id}>
-                      <a href={href(v)}>
-                        <span className={"seal " + v.org}>
-                          <Landmark size={20} />
-                          {v.org}
-                        </span>
-                        <div>
-                          <small>
-                            <span className={"tag t" + stages.indexOf(v.stage)}>
-                              {v.stage}
-                            </span>{" "}
-                            {date(v.ts / 1000)}
-                          </small>
-                          <strong>{v.name}</strong>
-                          {day(v) && <small>Apply by {date(day(v))}</small>}
-                          {v.facts.exam && (
-                            <small> · Exam {date(v.facts.exam.value)}</small>
-                          )}
-                        </div>
-                      </a>
-                      {mark(v)}
+                    <div
+                      key={v.id}
+                      className={savedOnly ? "progressRow" : undefined}
+                    >
+                      <div className="row">
+                        <a href={href(v)}>
+                          <span className={"seal " + v.org}>
+                            <Landmark size={20} />
+                            {v.org}
+                          </span>
+                          <div>
+                            <small>
+                              <span
+                                className={"tag t" + stages.indexOf(v.stage)}
+                              >
+                                {v.stage}
+                              </span>{" "}
+                              {date(v.ts / 1000)}
+                            </small>
+                            <strong>{v.name}</strong>
+                            {day(v) && <small>Apply by {date(day(v))}</small>}
+                            {v.facts.exam && (
+                              <small> · Exam {date(v.facts.exam.value)}</small>
+                            )}
+                          </div>
+                        </a>
+                        {mark(v)}
+                      </div>
+                      {savedOnly && (
+                        <ProgressEditor
+                          item={v}
+                          tracker={progress}
+                          today={today}
+                        />
+                      )}
                     </div>
                   ))
                 )}
@@ -437,7 +493,7 @@ export default function Portal({
                 <section className="card dates">
                   <h3>
                     <CalendarDays />
-                    Upcoming deadlines
+                    {savedOnly ? "Deadlines to act on" : "Upcoming deadlines"}
                   </h3>
                   {!deadlines.length && (
                     <p>No upcoming deadlines for this selection.</p>

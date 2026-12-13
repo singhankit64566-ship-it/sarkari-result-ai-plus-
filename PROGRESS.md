@@ -7,3 +7,6 @@ Remaining work includes provisioning a restricted runtime login via a secure sec
 
 ## 0.2.2
 Added a Windows launcher with separate practice and live-local modes. Managed startup now checks database privileges. The hosted application still needs private hosting and runtime credentials. The Windows batch wrapper needs a test on Windows.
+
+## 0.3.0
+Reviewers can select candidate facts from local extracted text across all attachments. This supplements the optional model adapter. Saved exams now support application tracking and deadline alerts on the same device. Hosted runtime, authenticated sync and provider validation are still outstanding.

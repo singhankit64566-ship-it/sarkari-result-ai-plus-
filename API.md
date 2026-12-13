@@ -18,3 +18,6 @@ Publication requires name, slug, stage and facts. Each fact has doc and page sta
 GET /api/admin accepts page (starting at 1), status (pending, published, rejected, withdrawn or empty) and search (up to 120 characters). It returns total, page and size with the matching notices. Withdrawal applies across all notices in the same exam slug and mode. A withdrawn row retains its publication status and includes a private reason.
 
 POST /api/admin/visibility/{nid} accepts a JSON object with withdraw (boolean) and reason (5–500 characters). Set withdraw to false to restore. A repeated action returns 409. Every change records a private decision. Demo sessions cannot retry live jobs or read live source logs.
+
+## 0.3.0
+The authenticated inspection response includes candidates.fields grouped by field name, candidates.truncated and candidates.uncertain. Each suggestion references a one-based document and page with a verbatim quote, value and extraction method. Only explicitly incorporated facts are included in the reviewer's submission. Uncertain lines are for inspection only. Local application progress never enters the API.

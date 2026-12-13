@@ -1,4 +1,5 @@
 "use client";
+import { Excerpts, Suggestions, Candidate, SourceText } from "./Excerpts";
 import { useState } from "react";
 import { Fact, stages } from "../data";
 type N = {
@@ -26,6 +27,7 @@ type Queue = {
   fields: string[];
 };
 type Review = {
+  candidates: Suggestions;
   notice: N;
   hold: { reason: string }[];
   docs: {
@@ -41,6 +43,7 @@ type Review = {
   };
 };
 export default function Admin() {
+  const [shown, setShown] = useState<Candidate>();
   const [search, setSearch] = useState(""),
     [status, setStatus] = useState(""),
     [reason, setReason] = useState("");
@@ -80,6 +83,7 @@ export default function Admin() {
     );
     setReason("");
     R(undefined);
+    setShown(undefined);
     C(false);
   }
   const e = review?.entry;
@@ -111,6 +115,7 @@ export default function Admin() {
               setSearch("");
               setStatus("");
               R(undefined);
+              setShown(undefined);
               M("");
             }}
           >
@@ -156,6 +161,14 @@ export default function Admin() {
             <section className="review">
               <article className="card">
                 <h2>{review.notice.title}</h2>
+                <Excerpts
+                  shown={shown}
+                  setShown={setShown}
+                  key={review.notice.id}
+                  suggestions={review.candidates}
+                  facts={e.facts}
+                  add={(k, c) => update({ facts: { ...e.facts, [k]: c } })}
+                />
                 {review.docs.map((d, i) => (
                   <div key={i}>
                     <a href={d.url} target="_blank" rel="noreferrer">
@@ -185,14 +198,26 @@ export default function Admin() {
                       </button>
                     )}
                     {d.pages.map((p) => (
-                      <details key={p.page} open={p.page === 1}>
+                      <details
+                        id={"source-" + (i + 1) + "-" + p.page}
+                        key={p.page}
+                        open={p.page === 1}
+                      >
                         <summary>
                           Page {p.page} ·{" "}
                           {p.method === "ocr"
                             ? "OCR • check every digit"
                             : p.method}
                         </summary>
-                        <pre>{p.text}</pre>
+                        <SourceText
+                          text={p.text}
+                          quote={
+                            shown?.doc === i + 1 && shown.page === p.page
+                              ? shown.quote
+                              : undefined
+                          }
+                        />
+                        <a href="#excerpts">Back to suggested facts ↑</a>
                         {!!p.tables.length && (
                           <pre>{JSON.stringify(p.tables)}</pre>
                         )}

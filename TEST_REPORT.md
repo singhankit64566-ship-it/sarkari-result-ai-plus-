@@ -25,3 +25,6 @@ Verified migration 20261213052201 on the designated project. Confirmed 12 tables
 
 ## 0.2.2
 Ten backend tests and disposable PostgreSQL tests passed. The managed startup check rejected an owner login and accepted the limited test login. The Python launcher was exercised on Linux in both modes using a production Next build and Chromium sign-in. SSC returned 10 supported notices and one document reached the pending queue before shutdown. BPSC returned HTTP 503 during this run. No live publication or hosted database writes occurred. The Windows .cmd wrapper has not been executed on Windows.
+
+## 0.3.0
+14 Python tests passed with the two existing package warnings. Disposable PostgreSQL, Next production compilation, TypeScript and Chromium checks passed. Tested status persistence, filters, excluding applied items from deadlines, changed deadline acknowledgement, locating a source line, adding bilingual excerpts and publishing a practice record. Checked the saved page at 320, 390, 768 and 1366 pixels and the review view at 390 and 1366. Replayed two previously collected official PDFs locally. A three-line SSC subject was extracted. A garbled BPSC scan produced five date-related lines for manual review and no proposed facts. No new official notices were published.

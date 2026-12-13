@@ -3,6 +3,7 @@ from fastapi import FastAPI, Depends, HTTPException, Header, Request
 from pydantic import BaseModel, Field
 from fastapi.responses import FileResponse
 from db import db, init, now, uid, dump, root
+from candidates import candidates
 from evidence import Entry, verify, fields
 
 init()
@@ -174,14 +175,16 @@ def inspect(nid: str):
         old = q(
             "select content from events where notice=? order by ts desc limit 1", nid
         )
+        docs = documents(q, nid)
         return dict(
+            candidates=candidates(docs),
             notice=n,
             hold=q(
                 "select h.reason from holds h join events e on e.slug=h.slug where e.notice=? and h.demo=? limit 1",
                 nid,
                 demo(),
             ),
-            docs=documents(q, nid),
+            docs=docs,
             entry=json.loads(old[0]["content"])
             if old
             else dict(

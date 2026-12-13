@@ -40,6 +40,11 @@ def seed():
                     state="Bihar" if org == "BPSC" else "All India",
                 )
             text = "\n".join(k + " = " + v for k, v in vals.items())
+            if i == 8:
+                text += (
+                    "\nTotal vacancies: 24\nशैक्षणिक योग्यता: स्नातक\nApplication deadline: "
+                    + str(today + timedelta(days=10))
+                )
             pages = [dict(page=1, text=text, method="sample", tables=[])]
             facts = {
                 k: dict(value=v, quote=k + " = " + v, page=1, doc=1)
