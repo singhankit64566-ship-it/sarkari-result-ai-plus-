@@ -8,3 +8,6 @@ Fixed a browser bug that sent GET on rejection. Added queue search, status filte
 
 ## 0.2.1
 Added Supabase CLI configuration, a private database migration and managed runtime mode that skips table creation. Verified the migration locally with separate database roles.
+
+### Hosted schema
+Applied the private database baseline and matched the migration filename to the hosted history. No application credentials are included.

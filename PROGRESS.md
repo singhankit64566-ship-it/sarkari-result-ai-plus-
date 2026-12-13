@@ -1,6 +1,6 @@
-# 0.2 • 13 December 2026 IST
-Private pilot runs locally. Two official adapters and one real PDF per source exercised. The public API excludes pending items. End-to-end publishing was tested on isolated fixtures. A standalone preview uses the same student UI. Local bookmarks and calendar are available. Remainder of P1 and P2 is deferred while P0 validation stays open. No external Git remote, managed database, AI provider, domain, continuous hosting or public launch. Start future work from this version, preserving its Git history.
+# 0.2.1 • 13 December 2026 IST
+The local pilot has two official adapters, reviewer publication, searchable queues, reversible withdrawal, a calendar, local bookmarks and a separate training preview. Real PDFs were exercised locally. End-to-end publishing used isolated fixtures.
 
-The review desk now supports a searchable paginated queue, working rejection requests and reversible whole-exam withdrawal. Local PostgreSQL role tests passed. Await the owner's target repository URL and Supabase project name before remote integration. No project has been modified remotely.
+The source is tracked on GitHub. Supabase migration 20261213052201_private_pulse was applied to the designated hosted project. It contains only the SSC and BPSC source registrations as initial data. Check migration history before deploying to other environments. Do not replay the baseline against an existing schema.
 
-0.2.1 supersedes the earlier target request. GitHub and Supabase targets supplied. Check live access before assuming remote sync. Managed database support is tested locally. Public deployment remains outside this release.
+Remaining work includes provisioning a restricted runtime login via a secure secret store, configuring the API and worker in managed mode and testing their live connection. No hosted polling process, paid AI provider or public website has been activated. Keep the release private until acceptance gates are met.

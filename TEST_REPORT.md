@@ -19,3 +19,6 @@ Production Next build, TypeScript and check_ui.sh passed. Chrome tested rejectin
 
 ## 0.2.1 managed database preparation
 Ran nine backend tests and the disposable PostgreSQL suite. Applied the Supabase SQL to a fresh local PostgreSQL cluster with simulated service roles. Verified twelve RLS tables, restricted schema access, a separate runtime login, isolation from public tables, read and write operations, withdrawal and denial of event deletion and schema creation. Hosted Supabase permissions and remote connections require independent verification.
+
+## Hosted schema check • 13 December 2026
+Verified migration 20261213052201 on the designated project. Confirmed 12 tables with RLS and 12 policies, both board registrations and zero published events. The anon, authenticated and service_role roles had no schema usage. The runtime role can insert jobs and cannot delete events. Supabase security advisor returned no findings at check time. This verifies database configuration only. The application has yet to connect as a dedicated runtime login.
