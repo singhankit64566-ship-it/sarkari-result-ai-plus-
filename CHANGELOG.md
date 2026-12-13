@@ -17,3 +17,7 @@ Added Start-Windows.cmd, a local launcher for practice and live monitoring, star
 
 ## 0.3.0
 Added bilingual label recognition, document and page references, conflicting value alerts and manual OCR checks in the review desk. Added device-local application statuses, progress filters and changed deadline acknowledgement. Existing database schemas and hosted services are unchanged.
+
+# 0.4.0 • 2026-12-13
+- Added optional student registration, sign-in, separate guest bookmarks, saved application sync and conflict detection.
+- Added job-specific age and education checks, explicit category allowances and a clear-answers control. Updated practice examples.

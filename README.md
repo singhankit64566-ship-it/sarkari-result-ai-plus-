@@ -1,4 +1,4 @@
-# SarkariPulse AI • 0.3.0
+# SarkariPulse AI • 0.4.0
 A local pilot for Indian exam notices. The Next.js site shows only reviewer-published events in live mode. Nothing here deploys an external service automatically. See TEST_REPORT.md and BUGS.md before use.
 
 ## First run on Windows
@@ -6,7 +6,7 @@ Install Python 3.12 with the Python Launcher and Node.js 24 with npm. Download t
 
 1. Press **1** for a practice website. Try searching and saving an exam. Open the review desk and use the temporary reviewer token from the terminal.
 2. Press **2** for local monitoring. This opens the review desk. Refresh the queue after the first poll. Public pages are empty until you approve real records. The worker checks SSC every 15 minutes and BPSC every 30 minutes after a successful poll. OCR of scans requires Poppler and Tesseract on PATH. For bilingual OCR install Hindi and English data and set OCR_LANG=hin+eng.
-3. Stop the app using Ctrl+C. The temporary token changes each time. Both modes use local SQLite in separate directories. Neither mode uses Supabase or an AI service. Monitoring stops when the launcher closes or the laptop sleeps.
+3. Stop the app using Ctrl+C. The temporary token changes each time. Both modes use local SQLite in separate directories. Student sync is optional in mode 2. Both modes keep AI providers disabled in the launcher. Monitoring stops when the launcher closes or the laptop sleeps.
 
 If running manually instead, open PowerShell in the extracted folder. Add --live to the last command for monitoring.
 
@@ -25,6 +25,21 @@ python3 -m venv .venv
 ```
 
 Open http://127.0.0.1:3000 and use the temporary token printed locally for /admin. Ctrl+C stops the preview. Default practice mode uses data/practice, installs frontend dependencies on first use and builds the site. It skips monitoring and provider calls. The separate HTML preview runs without installation and covers the student UI only. Open it in a browser with JavaScript enabled.
+
+## Student features
+
+From VS Code PowerShell, run `.\Start-Windows.cmd` in the project root. Choose 1, open Graduate Level Examination and expand **Check my eligibility**. Fresh practice records include an age range, cutoff and sample concessions. Older saved practice records may lack these facts. Stop the app and rename data/practice to an unused backup name for a fresh set. Keep data/monitor separate.
+
+Age uses completed years at the published cutoff. The checker recognizes simple education levels and explicit category allowances such as "SC: 5 years". Ambiguous or missing rules may require manual review. Always check the full official notice. The app keeps answers in the open form and never writes them to student records.
+
+For optional sync in mode 2, first check the student migration in DEPLOYMENT.md. Create `web/.env.local` with the project's **public** browser settings. Replace both placeholders.
+
+```dotenv
+STUDENT_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+STUDENT_PUBLISHABLE_KEY=sb_publishable_REPLACE_ME
+```
+
+Restart the launcher, choose 2 and visit http://127.0.0.1:3000/saved. Enable email sign-in in Supabase and check the confirmation Site URL before registering. If asked, confirm the email and return to Saved to sign in. Live notices require reviewer approval before they appear. Choose **Refresh saved** to load edits from another device. If an update conflicts, refresh and review the newer status before retrying. Signing out restores the separate guest list. Practice and offline previews always use guest storage.
 
 ## Try the review workflow
 1. On the home page filter by SSC, save an exam and inspect the saved list. Open the graduate sample to see a deadline change.

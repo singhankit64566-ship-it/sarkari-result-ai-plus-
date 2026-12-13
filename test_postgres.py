@@ -1,7 +1,12 @@
 """Disposable loopback PostgreSQL migration test. Never connects to a remote DB."""
 
 if __name__ == "__main__":
-    import tempfile, os, subprocess, pathlib, secrets
+    import os
+    import pathlib
+    import secrets
+    import subprocess
+    import tempfile
+
     import pgserver
 
     bin = pathlib.Path(pgserver.__file__).parent / "pginstall/bin"
@@ -86,7 +91,9 @@ if __name__ == "__main__":
                 for name in ("anon", "authenticated", "service_role"):
                     conn.execute(f"create role {name} nologin")
                 conn.execute(
-                    next(pathlib.Path("supabase/migrations").glob("*.sql")).read_text()
+                    next(
+                        pathlib.Path("supabase/migrations").glob("*_private_pulse.sql")
+                    ).read_text()
                 )
                 assert (
                     conn.execute(
@@ -103,6 +110,9 @@ if __name__ == "__main__":
                     "create role app_test login inherit password '" + secret + "'"
                 )
                 conn.execute("grant sarkaripulse_runtime to app_test")
+                from student_db_check import check_students
+
+                check_students(conn)
             os.environ["PULSE_DB_MODE"] = "managed"
             try:
                 api.init()

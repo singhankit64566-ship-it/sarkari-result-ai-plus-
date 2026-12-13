@@ -1,5 +1,7 @@
 "use client";
 import { ProgressEditor, useProgress, steps } from "./tracker";
+import { Account, CloudSettings, useStudent, useCloudRecords } from "./student";
+import { EligibilityCheck } from "./EligibilityCheck";
 import { useState, useEffect } from "react";
 import { Catalog, Notice, stages, route, date } from "./data";
 import {
@@ -18,7 +20,7 @@ const info: Record<string, string> = {
   About:
     "SarkariPulse AI is an independent examination guide. We collect public SSC and BPSC notices and require human review before publication.",
   Privacy:
-    "Bookmarks and application progress are stored in this browser. Remove them using the bookmark control or clear site data. We do not ask for identity documents.",
+    "Guests store progress in this browser. Signed-in users store their email with Supabase Auth and sync saved exam IDs, status and deadline reminders to their account. Birth dates stay in the eligibility form. Remove cloud records using the bookmark control while signed in. Clearing site data only removes local records. We do not ask for identity documents.",
   Disclaimer:
     "This independent service is unaffiliated with government agencies. Check the original notice and any subsequent corrections before acting.",
   Terms:
@@ -32,7 +34,9 @@ export default function Portal({
   data,
   page,
   exam,
+  settings,
 }: {
+  settings?: CloudSettings;
   data: Catalog;
   page: string;
   exam?: Notice[];
@@ -45,10 +49,22 @@ export default function Portal({
     [edu, E] = useState(""),
     [status, A] = useState(""),
     [before, B] = useState(""),
-    [saved, save] = useState<string[]>([]),
+    [guest, save] = useState<string[]>([]),
     [ready, R] = useState(false);
   const key = data.demo ? "saved-demo" : "saved";
-  const progress = useProgress(key + "-progress");
+  const auth = useStudent(data.demo ? undefined : settings);
+  const cloud = useCloudRecords(auth.student);
+  const progress = useProgress(
+    key + "-progress",
+    auth.student ? cloud : undefined,
+  );
+  const saved = auth.loading
+    ? []
+    : auth.student
+      ? Object.keys(cloud.rows || {})
+      : guest;
+  const pending = auth.loading || Boolean(auth.student && !cloud.rows);
+
   useEffect(() => {
     try {
       const raw = JSON.parse(localStorage.getItem(key) || "[]");
@@ -122,6 +138,7 @@ export default function Portal({
     const on = saved.includes(n.slug);
     return (
       <button
+        disabled={pending || cloud.busy}
         className={"mark " + (on ? "on" : "")}
         aria-pressed={on}
         aria-label={(on ? "Remove " : "Save ") + n.name}
@@ -134,6 +151,7 @@ export default function Portal({
             return;
           if (on) progress.remove(n);
           else progress.change(n, "Interested");
+          if (auth.student) return;
           const a = on
             ? saved.filter((x) => x !== n.slug)
             : saved.concat(n.slug);
@@ -204,6 +222,15 @@ export default function Portal({
         </div>
       )}
       <main className="wrap">
+        {savedOnly && settings && !data.demo && (
+          <Account auth={auth} cloud={cloud} />
+        )}
+        {cloud.error && (
+          <div role="alert" className="card">
+            {cloud.error} <button onClick={cloud.refresh}>Retry sync</button>
+          </div>
+        )}
+
         {!home && (
           <a className="crumb" href="/">
             Home <ChevronRight size={15} /> {n?.org || page}
@@ -240,6 +267,7 @@ export default function Portal({
                       }) + " IST"
                     : "unknown"}
               </small>
+              <EligibilityCheck notice={n} today={today} />
               {Object.entries(n.facts).map(([k, c]) => (
                 <section className="fact" key={k}>
                   <b>{k}</b>
@@ -327,7 +355,7 @@ export default function Portal({
                 {home
                   ? "Search official notices, follow results and keep track of deadlines."
                   : savedOnly
-                    ? "Track applications on this device. Changing your status does not submit a form."
+                    ? "Track your applications. Changing your status does not submit a form."
                     : "Browse announcements and check the original documents."}
               </p>
               <form
@@ -351,7 +379,7 @@ export default function Portal({
               </form>
             </section>
             {progress.warning && <p role="alert">{progress.warning}</p>}
-            {savedOnly && ready && (
+            {savedOnly && ready && !pending && (
               <div className="trackerTabs" aria-label="Application progress">
                 {["", ...steps].map((step) => (
                   <button
@@ -430,7 +458,7 @@ export default function Portal({
                     <button onClick={reset}>Clear filters</button>
                   </div>
                 )}
-                {savedOnly && !ready ? (
+                {savedOnly && (!ready || pending) ? (
                   <p>Loading bookmarks…</p>
                 ) : !list.length ? (
                   <div className="empty">

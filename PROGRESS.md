@@ -10,3 +10,6 @@ Added a Windows launcher with separate practice and live-local modes. Managed st
 
 ## 0.3.0
 Reviewers can select candidate facts from local extracted text across all attachments. This supplements the optional model adapter. Saved exams now support application tracking and deadline alerts on the same device. Hosted runtime, authenticated sync and provider validation are still outstanding.
+
+## 0.4.0
+Applied student_progress to the selected Supabase project. Verified grants and RLS there. Tested student isolation on temporary PostgreSQL and sign-in against simulated account responses. Added a local eligibility form for Jobs. Next work includes private end-to-end email testing, account recovery and deletion, Hindi summaries and the hosted worker. No public launch or provider messaging.

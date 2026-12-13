@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
+import type { useCloudRecords } from "./student";
 import { date, Notice } from "./data";
 export const steps = ["Interested", "Preparing", "Applied", "Not applying"];
 type Progress = { status: string; deadline: string | null };
 type Records = Record<string, Progress>;
-export function useProgress(key: string) {
-  const [records, set] = useState<Records>({});
+export function useProgress(
+  key: string,
+  cloud?: ReturnType<typeof useCloudRecords>,
+) {
+  const [local, set] = useState<Records>({});
   const [filter, choose] = useState("");
   const [warning, warn] = useState("");
   useEffect(() => {
@@ -26,6 +30,7 @@ export function useProgress(key: string) {
       warn("Local progress couldn't be read. Check browser storage.");
     }
   }, [key]);
+  const records: Records = cloud ? cloud.rows || {} : local;
   function write(next: Records) {
     set(next);
     try {
@@ -39,23 +44,38 @@ export function useProgress(key: string) {
     return records[n.slug]?.status || steps[0];
   }
   function change(n: Notice, value: string, reviewed = false) {
-    write({
-      ...records,
-      [n.slug]: {
-        status: value,
-        deadline:
-          !reviewed && records[n.slug]
-            ? records[n.slug].deadline
-            : n.facts.deadline?.value || null,
-      },
-    });
+    const next = {
+      status: value,
+      deadline:
+        !reviewed && records[n.slug]
+          ? records[n.slug].deadline
+          : n.facts.deadline?.value || null,
+    };
+    if (cloud) {
+      void cloud.change(n.slug, next);
+      return;
+    }
+    write({ ...records, [n.slug]: next });
   }
   function remove(n: Notice) {
+    if (cloud) {
+      void cloud.change(n.slug);
+      return;
+    }
     const copy = { ...records };
     delete copy[n.slug];
     write(copy);
   }
-  return { records, filter, choose, warning, status, change, remove };
+  return {
+    busy: cloud?.busy,
+    records,
+    filter,
+    choose,
+    warning,
+    status,
+    change,
+    remove,
+  };
 }
 export function ProgressEditor({
   item,
@@ -91,6 +111,7 @@ export function ProgressEditor({
       <label>
         My status{" "}
         <select
+          disabled={tracker.busy}
           aria-label={"My status for " + item.name}
           value={status}
           onChange={(e) => tracker.change(item, e.target.value)}
@@ -106,7 +127,10 @@ export function ProgressEditor({
           Deadline update ·{" "}
           {old.deadline ? date(old.deadline) : "Previously unknown"} →{" "}
           {deadline ? date(deadline) : "Date no longer listed"}{" "}
-          <button onClick={() => tracker.change(item, status, true)}>
+          <button
+            disabled={tracker.busy}
+            onClick={() => tracker.change(item, status, true)}
+          >
             Mark reviewed
           </button>
         </div>

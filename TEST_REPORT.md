@@ -28,3 +28,9 @@ Ten backend tests and disposable PostgreSQL tests passed. The managed startup ch
 
 ## 0.3.0
 14 Python tests passed with the two existing package warnings. Disposable PostgreSQL, Next production compilation, TypeScript and Chromium checks passed. Tested status persistence, filters, excluding applied items from deadlines, changed deadline acknowledgement, locating a source line, adding bilingual excerpts and publishing a practice record. Checked the saved page at 320, 390, 768 and 1366 pixels and the review view at 390 and 1366. Replayed two previously collected official PDFs locally. A three-line SSC subject was extracted. A garbled BPSC scan produced five date-related lines for manual review and no proposed facts. No new official notices were published.
+
+## 0.4.0 verification
+- 14 Python tests passed. PostgreSQL tests cover anonymous denial, two separate student identities, stale writes and cascading deletion. Hosted metadata checks confirmed RLS, restricted grants and the student migration. No hosted account was created.
+- Next production build, TypeScript and eligibility assertions passed. Checks include birthday boundaries, invalid dates, Hindi degree labels, missing facts and conflicting age allowances.
+- Run python browser_accounts.py after the web build with ports 3000 and 8000 free. Chromium used intercepted account requests and a synthetic local catalog. Checked signup instructions, sign-in, save, reload, concurrent change, refresh, deletion, sign-out and guest separation at 320 and 1366 px. Real email delivery and hosted session refresh remain untested.
+- Practice browser suite passed including eligibility and clearing answers. Rebuilt the offline HTML and opened the sample eligibility form in Chromium.

@@ -47,5 +47,13 @@ export async function generateMetadata(props: Props) {
 }
 export default async function Page(props: Props) {
   const { data, page, exam } = await info(props);
-  return <Portal data={data} page={page} exam={exam} />;
+  const url = process.env.STUDENT_SUPABASE_URL || "";
+  const key = process.env.STUDENT_PUBLISHABLE_KEY || "";
+  const settings =
+    !data.demo &&
+    /^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url) &&
+    /^sb_publishable_[a-zA-Z0-9_-]+$/.test(key)
+      ? { url, key }
+      : undefined;
+  return <Portal settings={settings} data={data} page={page} exam={exam} />;
 }

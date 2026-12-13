@@ -1,7 +1,8 @@
 """Synthetic, offline UI examples in a separate namespace."""
 
 from datetime import datetime, timedelta, timezone
-from db import db, init, sha, dump, now
+
+from db import db, dump, init, now, sha
 from evidence import Entry, verify
 
 
@@ -37,6 +38,9 @@ def seed():
                     start=str(today - timedelta(days=14)),
                     deadline=str(today + timedelta(days=days)),
                     qualification="12th pass" if i == 5 else "Graduate",
+                    age="18–30 years",
+                    cutoff=str(today),
+                    relaxation="SC: 5 years, ST: 5 years, OBC: 3 years",
                     state="Bihar" if org == "BPSC" else "All India",
                 )
             text = "\n".join(k + " = " + v for k, v in vals.items())
@@ -45,13 +49,13 @@ def seed():
                     "\nTotal vacancies: 24\nशैक्षणिक योग्यता: स्नातक\nApplication deadline: "
                     + str(today + timedelta(days=10))
                 )
-            pages = [dict(page=1, text=text, method="sample", tables=[])]
+            pages = [{"page": 1, "text": text, "method": "sample", "tables": []}]
             facts = {
-                k: dict(value=v, quote=k + " = " + v, page=1, doc=1)
+                k: {"value": v, "quote": k + " = " + v, "page": 1, "doc": 1}
                 for k, v in vals.items()
             }
             entry = Entry(slug=slug, name=name, stage=stage, facts=facts)
-            verify(entry.facts, [dict(pages=pages)])
+            verify(entry.facts, [{"pages": pages}])
             d = sha(text.encode())
             u = "https://" + ("ssc.gov.in/" if org == "SSC" else "bpsc.bihar.gov.in/")
             q(

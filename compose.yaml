@@ -30,6 +30,9 @@ services:
     mem_limit: 1500m
     pids_limit: 64
   web:
+    environment:
+      STUDENT_SUPABASE_URL: ${STUDENT_SUPABASE_URL:-}
+      STUDENT_PUBLISHABLE_KEY: ${STUDENT_PUBLISHABLE_KEY:-}
     build:
       context: web
       args:

@@ -1,5 +1,6 @@
 import os
-from playwright.sync_api import sync_playwright, expect
+
+from playwright.sync_api import expect, sync_playwright
 
 with sync_playwright() as p:
     b = p.chromium.launch(
@@ -30,6 +31,17 @@ with sync_playwright() as p:
     page.get_by_text("Clear filters").click()
     page.locator(".row a").first.click()
     expect(page.get_by_text("Deadline changed")).to_be_visible()
+    page.get_by_text("Check my eligibility").click()
+    page.get_by_label("Date of birth").fill("2002-01-01")
+    page.get_by_label("Highest qualification").select_option("Graduate")
+    page.get_by_text("Check requirements").click()
+    expect(page.get_by_text("Potentially eligible")).to_be_visible()
+    for width in (1366, 320):
+        page.set_viewport_size({"width": width, "height": 900})
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        page.locator(".eligibility").screenshot(path=f"/tmp/check-{width}.png")
+    page.get_by_text("Clear answers").click()
+    expect(page.get_by_label("Date of birth")).to_have_value("")
     page.goto(base, wait_until="networkidle")
     page.get_by_label("Search notices").fill("xyz")
     expect(page.locator(".empty")).to_be_visible()
