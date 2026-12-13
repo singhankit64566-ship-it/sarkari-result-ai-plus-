@@ -1,0 +1,83 @@
+import os, time, sqlite3, hashlib, json, uuid
+from contextlib import contextmanager
+from pathlib import Path
+
+root = Path(os.getenv("DATA_DIR", "data"))
+root.mkdir(exist_ok=True, parents=True)
+
+
+def now():
+    return int(time.time())
+
+
+def uid():
+    return uuid.uuid4().hex
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def dump(x):
+    return json.dumps(x, ensure_ascii=False, sort_keys=True)
+
+
+def managed():
+    setting = os.getenv("PULSE_DB_MODE", "local")
+    if setting not in ("local", "managed"):
+        raise RuntimeError("PULSE_DB_MODE must be local or managed")
+    if setting == "managed" and not os.getenv("DATABASE_URL"):
+        raise RuntimeError("Managed mode requires DATABASE_URL")
+    return setting == "managed"
+
+
+@contextmanager
+def db():
+    private = managed()
+    url = os.getenv("DATABASE_URL")
+    if url:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        c = psycopg.connect(url, row_factory=dict_row, prepare_threshold=None)
+    else:
+        c = sqlite3.connect(root / "pulse.db", timeout=10)
+        c.row_factory = sqlite3.Row
+        c.execute("pragma foreign_keys=on")
+    try:
+        if private:
+            c.execute("SET LOCAL search_path = sarkaripulse")
+
+        def run(sql, *args):
+            r = c.execute(sql.replace("?", "%s") if url else sql, args)
+            return [dict(x) for x in r.fetchall()] if r.description else []
+
+        yield run
+        c.commit()
+    finally:
+        c.close()
+
+
+def init():
+    with db() as q:
+        if managed():
+            # A missing migration or incomplete privileges must not trigger DDL.
+            if q("select current_schema() as name")[0]["name"] != "sarkaripulse":
+                raise RuntimeError("Private schema unavailable")
+            q("select org from sources limit 1")
+            q("select decision from decision_notes limit 1")
+            return
+        for migration in sorted(Path("migrations").glob("*.sql")):
+            for stmt in migration.read_text().split(";"):
+                if stmt.strip():
+                    q(stmt)
+        for org in ["SSC", "BPSC"]:
+            q("insert into sources(org) values(?) on conflict do nothing", org)
+        if os.getenv("DATABASE_URL"):
+            for name in "sources polls cache artifacts jobs notices attachments events audit inference holds decision_notes".split():
+                q(f"ALTER TABLE {name} ENABLE ROW LEVEL SECURITY")
+                q(f"REVOKE ALL ON TABLE {name} FROM PUBLIC")
+
+
+if __name__ == "__main__":
+    init()

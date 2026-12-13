@@ -1,0 +1,6 @@
+# Requirements and acceptance
+Students should locate the right official notice, understand what changed and find the issuing authority without creating an account. Editors need source status, failed job recovery, original documents, reviewable citations and a durable history.
+
+P0 requires independent SSC and BPSC monitoring, versioned ingestion, PDF and scanned-page support, structured AI suggestions with evidence, human verification, corrections, public search by board, category, qualification, state and dates, mobile navigation, deadlines, history, sitemap and RSS. Critical acceptance tests include replay, changed documents, unauthorized publication, evidence mismatch, source outage and mobile review-to-publication. Treat missing facts as unknown. No claim of full feed coverage or faster publication without measurement.
+
+P1 adds optional accounts, age-cutoff and qualification rules, domicile and category relaxations with citations, explained uncertainty, saved applications, Hindi explanations, reminders and Telegram opt-in and deletion. P2 adds multilingual query filters, claim verification, document checklists, new boards, web push, accessibility improvements and analytics. See TODO for remaining work.

@@ -1,0 +1,10 @@
+# 0.1 • 2026-12-13
+- Initialized a local Git project, SQL schema, two live adapters, persistent single worker, OCR, structured evidence validation, optional model calls and transactional editorial history.
+- Added responsive Next.js public and private views, local saved list, calendar, search, feed and sitemap. Fixed mobile category overlap.
+- Added synthetic practice mode, standalone student preview, setup scripts, deployment templates, tests and documentation.
+
+# 0.2 • 2026-12-13
+Fixed a browser bug that sent GET on rejection. Added queue search, status filters and paging, reversible withdrawal with private reasons and isolated demo operations. Extended PostgreSQL permission and browser tests.
+
+## 0.2.1
+Added Supabase CLI configuration, a private database migration and managed runtime mode that skips table creation. Verified the migration locally with separate database roles.

@@ -1,0 +1,7 @@
+# Decisions
+- The supplied research suggests a WordPress publishing workflow. Public headers, rendered content and timing do not establish private automation, staffing, AI use or a guaranteed lag. No dependency on competitor systems.
+- The supplied SSC URL returned application error 203. The working request includes the public board's attributes parameter. File paths require backslash normalization. BPSC homepage entries repeat. Only allowlisted PDFs enter the queue.
+- Use Next.js App Router with TypeScript and ordinary responsive CSS for a small dependency set, FastAPI with Pydantic, SQLite by default and optional PostgreSQL. Use SQL and private local content-addressed storage before adding managed services. RLS denies direct access, while the service runs as table owner.
+- Direct server rendering avoids stale category caches and webhook invalidation. Monitor full-catalog size. Use a single durable worker, one attachment graph, append-only editorial snapshots and synchronous transactional publishing.
+- Use pdfplumber and Poppler/Tesseract subprocesses. Scans tested with Hindi and English still misread digits. No automatic acceptance. Provider outputs only propose verbatim extracts, including the summary. Missing fields stay absent.
+- Local metadata indicates MIT for Next, React, FastAPI, HTTPX, Pydantic and pdfminer.six, ISC for Lucide, BSD for Uvicorn and LGPL-3.0-only for psycopg. Keep notices and review binary distributions, Poppler packaging and transitive dependencies before distributing images. No legal clearance claimed.

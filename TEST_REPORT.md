@@ -1,0 +1,21 @@
+# Local verification • 13 December 2026 IST
+Python 3.12, Node 24, Next 16.5.1. Install requirements-dev.txt for the optional tests.
+
+| Check | Observed result |
+|---|---|
+| python -m pytest -q | 7 passed, two dependency deprecation warnings. Covers parsing, unsafe URLs, two attachments, native test PDF, duplicates and revisions, auth, invalid date rollback, publish, correction, rejection, source failure, job retry, numeric evidence, simulated model responses and request caps |
+| python test_postgres.py | Passed on temporary PostgreSQL via local TCP. Migration, repeat initialization, RLS flag and sample queue and catalog checked. No managed project involved |
+| npm ci, npm run build, npm test in web | Passed. Last command runs TypeScript checks |
+| bash check_ui.sh | Passed against the production build and temporary SQLite data. Set CHROMIUM to your Chromium executable or install Playwright Chromium first. Tested 1366, 768, 390 and 320 px widths. Inspected screenshots. Fixed overlapping tabs, added tab-width assertions. Checked filters, search, empty state, deadline change, bookmarks, detail navigation, token login and fixture approval through the public URL |
+| python offline.py | Generated HTML. Opened local file in Chromium, checked seven sample entries, saved view and deadline-change detail |
+| python smoke.py | Live SSC returned 10 supported listings and BPSC 9. Downloaded one PDF per board. SSC had two native pages. BPSC had one scanned page processed with hin+eng. English alone produced poor text. Neither record was published |
+
+The initial SSC query was rejected and the attribute list fixed it. Initial browser executable was unavailable, so a separate headless Chromium build ran these checks. Node required explicit loopback binding in this environment. Browser tests use training records and do not validate recruitment facts. No paid AI endpoint, Docker runtime, Windows machine, managed provider or production system tested.
+
+## 0.2 retest • 13 December 2026 IST
+Nine backend tests passed with two existing dependency warnings. The queue test retrieved 165 distinct matching records across seven pages. The visibility test hid two separate revisions and restored both. The disposable PostgreSQL test passed for migrations, scoped search, withdrawal and restoration. An ordinary role with table grants could neither see seeded rows nor insert a notice under RLS. This was local PostgreSQL only.
+
+Production Next build, TypeScript and check_ui.sh passed. Chrome tested rejecting a test notice, approving another, locating it by slug, withdrawing it, checking the public page and restoring it. Reviewed queue screenshots at 390 and 1366 pixels. Demo feeds are intentionally empty. Live feeds and hosted services were not exercised in this retest.
+
+## 0.2.1 managed database preparation
+Ran nine backend tests and the disposable PostgreSQL suite. Applied the Supabase SQL to a fresh local PostgreSQL cluster with simulated service roles. Verified twelve RLS tables, restricted schema access, a separate runtime login, isolation from public tables, read and write operations, withdrawal and denial of event deletion and schema creation. Hosted Supabase permissions and remote connections require independent verification.

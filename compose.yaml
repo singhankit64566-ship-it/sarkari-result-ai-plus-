@@ -1,0 +1,41 @@
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?Set a reviewer token in .env}
+      DATABASE_URL: ${DATABASE_URL:-}
+      PULSE_DB_MODE: ${PULSE_DB_MODE:-local}
+      DEMO: ${DEMO:-0}
+    volumes: [archive:/data]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  worker:
+    build: .
+    profiles: [monitor]
+    restart: unless-stopped
+    command: ["python","worker.py"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-}
+      PULSE_DB_MODE: ${PULSE_DB_MODE:-local}
+      OCR_LANG: ${OCR_LANG:-hin+eng}
+      AI_URL: ${AI_URL:-}
+      AI_KEY: ${AI_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_DAY: ${AI_DAY:-0}
+      AI_MONTH: ${AI_MONTH:-0}
+    volumes: [archive:/data]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1500m
+    pids_limit: 64
+  web:
+    build:
+      context: web
+      args:
+        SITE_URL: ${SITE_URL:-http://localhost:3000}
+    depends_on: [api]
+    ports: ["127.0.0.1:3000:3000"]
+    restart: unless-stopped
+volumes:
+  archive:
