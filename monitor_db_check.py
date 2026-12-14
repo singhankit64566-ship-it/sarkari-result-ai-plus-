@@ -9,10 +9,16 @@ def check_monitor(conn):
     conn.execute(
         next(Path("supabase/migrations").glob("*monitor_queue*.sql")).read_text()
     )
+    conn.execute(
+        next(Path("supabase/migrations").glob("*auto_bulletins.sql")).read_text()
+    )
+    conn.execute(
+        next(Path("supabase/migrations").glob("*normalize_headlines.sql")).read_text()
+    )
     feeds = {
-        "SSC": r'{"data":[{"id":"1","headline":"Sample","attachments":[{"path":"uploads\\a.pdf"}]}]}',
+        "SSC": r'{"data":[{"id":"1","headline":"Sample\r\nnotice","attachments":[{"path":"uploads\\a.pdf"}]}]}',
         "BPSC": '<a href="https://bpsc.bihar.gov.in/wp-content/uploads/BPSC_content/Notices/a.pdf" target="_blank"><span>Test</span></a>',
-        "NTA": '<a href="/Download/Notice/a.pdf">Test</a>',
+        "NTA": '<content>Exam update &nbsp;</content> <a href="/Download/Notice/a.pdf">Read More&nbsp;</a>',
     }
     for name, body in feeds.items():
         conn.execute("select set_config('test.feed',%s,true)", (body,))
@@ -66,9 +72,22 @@ def exercise_managed_worker():
         with worker.db() as q:
             assert not q("select * from jobs")
             assert len(q("select * from processed_jobs")) == 3
-        assert {n["org"] for n in api.queue(status="pending")["notices"]} == {
+        assert {n["org"] for n in api.queue(status="published")["notices"]} == {
             "SSC",
             "BPSC",
             "NTA",
         }
-        assert not api.catalog()["items"]
+        items = api.catalog()["items"]
+        assert len(items) == 3 and all(
+            i[0]["automatic"] and not i[0]["facts"] for i in items
+        )
+        nta = next(i[0] for i in items if i[0]["org"] == "NTA")
+        assert nta["title"] == "Exam update"
+        api.visibility(
+            nta["notice"], api.Visibility(withdraw=True, reason="Wrong notice")
+        )
+        assert len(api.catalog()["items"]) == 2
+        api.visibility(
+            nta["notice"], api.Visibility(withdraw=False, reason="Checked with NTA")
+        )
+        assert len(api.catalog()["items"]) == 3

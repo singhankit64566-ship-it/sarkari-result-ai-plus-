@@ -21,3 +21,5 @@ POST /api/admin/visibility/{nid} accepts a JSON object with withdraw (boolean) a
 
 ## 0.3.0
 The authenticated inspection response includes candidates.fields grouped by field name, candidates.truncated and candidates.uncertain. Each suggestion references a one-based document and page with a verbatim quote, value and extraction method. Only explicitly incorporated facts are included in the reviewer's submission. Uncertain lines are for inspection only. Local application progress never enters the API.
+
+Automatic notices include automatic=true, stage Update, an empty facts object and original PDF links. GET /api/admin?status=automatic filters active automatic listings. Both quick moderation actions use the authenticated visibility endpoint with a reason. They preserve history.

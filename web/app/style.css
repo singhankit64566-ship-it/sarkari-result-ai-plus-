@@ -942,3 +942,16 @@ fieldset,
   padding-left: 19px;
   margin: 8px 0;
 }
+.queueListing {
+  border-bottom: 1px solid #d9e7e5;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.queueListing .moderation {
+  color: #952b25;
+  border-color: #ebc9c5;
+  margin: 0 0 6px 8px;
+}
+.queueListing .moderation:hover {
+  background: #fff4f2;
+}

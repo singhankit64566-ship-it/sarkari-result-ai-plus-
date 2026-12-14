@@ -63,6 +63,15 @@ def parse(org, b):
             except ValueError:
                 continue
             title = a.get_text(" ", strip=True) or u.rsplit("/", 1)[-1]
+            if org == "NTA" and title.strip().lower() in {
+                "read more",
+                "download",
+                "click here",
+            }:
+                heading = a.find_previous_sibling()
+                if not heading or heading.name != "content":
+                    continue
+                title = heading.get_text(" ", strip=True)
             items.setdefault(u, dict(key=u, title=title[:2000], links=[u]))
             if len(items) >= 20:
                 break
@@ -101,10 +110,76 @@ def fetch(u):
         return bytes(b)
 
 
+def publish_listing(q, org, row, jid, stamp):
+    """Local counterpart of the managed queue trigger. No extracted claims."""
+    if os.getenv("DEMO") == "1" or os.getenv("PULSE_DB_MODE") == "managed":
+        return
+    key = str(row["key"])
+    name = " ".join(row["title"].split())
+    links = row["links"]
+    if (
+        not 3 <= len(name) <= 2000
+        or not 1 <= len(key) <= 1600
+        or name.lower() in {"read more", "download", "click here"}
+        or any(c in "<>" or ord(c) < 32 for c in name)
+        or not 1 <= len(links) <= 20
+    ):
+        return
+    for link in links:
+        try:
+            safe(org, link)
+        except ValueError:
+            return
+        if len(link) > 2048 or any(c in "<>" or ord(c) < 32 for c in link):
+            return
+    nid = "auto-" + jid
+    slug = org.lower() + "-notice-" + sha(key.encode())[:32]
+    if q("select 1 from notices where id=?", nid):
+        return
+    if q(
+        "select 1 from notices where demo=0 and org=? and source_id=? and (status='rejected' or (status='published' and substr(id,1,5)<>'auto-'))",
+        org,
+        key,
+    ):
+        return
+    for event in q(
+        "select e.slug,e.content from events e join holds h on h.slug=e.slug and h.demo=0"
+    ):
+        if event["slug"] == slug or set(links).intersection(
+            json.loads(event["content"])["links"]
+        ):
+            return
+    if any(
+        not json.loads(e["content"]).get("automatic")
+        for e in q("select content from events where slug=?", slug)
+    ):
+        return
+    if not q(
+        "insert into notices(id,org,source_id,title,created,status,proposal,demo) values(?,?,?,?,?,'published','{}',0) on conflict do nothing returning id",
+        nid,
+        org,
+        key,
+        name,
+        now(),
+    ):
+        return
+    content = dict(
+        name=name[:250],
+        slug=slug,
+        stage="Update",
+        facts={},
+        links=links,
+        automatic=True,
+    )
+    q("insert into events values(?,?,?,?,?)", nid, nid, slug, stamp, dump(content))
+    q("insert into audit values(?,?,?,?,?)", nid, nid, now(), "auto_publish", "monitor")
+
+
 def poll(org):
     try:
         rows = parse(org, fetch(feeds[org]))
         with db() as q:
+            stamp = time.time_ns() // 1000
             for i, row in enumerate(rows):
                 q(
                     "insert into jobs(id,org,payload,due) select ?,?,?,? where not exists "
@@ -116,6 +191,7 @@ def poll(org):
                     jid,
                     now() - 86400,
                 )
+                publish_listing(q, org, row, jid, stamp - i)
             q(
                 "update sources set checked=?,success=?,failures=0,error=NULL,due=? where org=?",
                 now(),
@@ -145,7 +221,7 @@ def poll(org):
         print(org, str(e)[:250])
 
 
-def ingest(org, row):
+def ingest(org, row, job_id=None):
     docs = []
     for u in row["links"]:
         b = fetch(safe(org, u))
@@ -184,6 +260,20 @@ def ingest(org, row):
             else:
                 proposals[k] = dict(v, doc=i)
     with db() as q:
+        auto_id = "auto-" + (job_id or "")
+        if job_id and q(
+            "select 1 from notices where id=? and org=? and demo=0", auto_id, org
+        ):
+            existing = q("select url,digest from attachments where notice=?", auto_id)
+            if not existing or {(d["url"], d["digest"]) for d in existing} == {
+                (u, d) for u, d, _ in docs
+            }:
+                nid = auto_id
+                q(
+                    "update notices set proposal=? where id=?",
+                    dump({k: v for k, v in proposals.items() if v}),
+                    nid,
+                )
         q(
             "insert into notices(id,org,source_id,title,created,proposal) values(?,?,?,?,?,?) on conflict do nothing",
             nid,
@@ -212,7 +302,15 @@ def step():
     if jobs:
         j = jobs[0]
         try:
-            ingest(j["org"], json.loads(j["payload"]))
+            row = json.loads(j["payload"])
+            # The old NTA parser queued generic button labels. Process the
+            # corrected job for that PDF instead of creating a second draft.
+            if j["org"] != "NTA" or row.get("title", "").strip().lower() not in {
+                "read more",
+                "download",
+                "click here",
+            }:
+                ingest(j["org"], row, j["id"])
             with db() as q:
                 q(
                     "insert into processed_jobs(id,processed) values(?,?) on conflict(id) do update set processed=excluded.processed",

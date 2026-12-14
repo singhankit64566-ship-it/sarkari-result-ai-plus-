@@ -1,15 +1,21 @@
-# SarkariPulse AI • 0.5.0
-A local pilot for Indian exam notices. The Next.js site shows only reviewer-published events in live mode. Nothing here deploys an external service automatically. See TEST_REPORT.md and BUGS.md before use.
+# SarkariPulse AI • 0.6.0
+A local pilot for Indian exam notices. Official headlines and PDF links appear automatically on the connected site. Extracted claims require manual verification. Nothing here deploys an external service automatically. See TEST_REPORT.md and BUGS.md before use.
+
+## Remove a notice
+
+Open /admin on the site connected to the database you want to moderate. Enter the temporary reviewer token from the launcher. Search for the notice, choose **Remove from website** and confirm. This hides the page and all its versions on subsequent requests. For a custom reason, open the item and choose Withdraw exam. To undo either action, choose **withdrawn** in Decision status, click **Find notices**, then **Restore notice**. Only admins can change visibility.
+
+The automatic status filter finds listings without an editorial correction. Auto-published notices are shown under All with the Update stage. Every listing keeps a stable page for the board and source ID. A withdrawal also blocks automatic listings that reuse the hidden PDF URL. A replacement issued under both a different ID and a different URL may require separate removal. A browser tab that is already open may need a refresh. Previous downloads cannot be recalled.
 
 ## Cloud monitoring
 
-See [CLOUD.md](CLOUD.md) for the schedule, status SQL, optional local AI and restricted worker setup. Option **3** processes the private cloud queue. It requires a separate runtime login. Option **2** remains independent and uses SQLite. The monitoring service only queues listing metadata. PDF extraction and admin review require the app.
+See [CLOUD.md](CLOUD.md) for the schedule, status SQL, optional local AI and restricted worker setup. Option **3** processes the private cloud queue. It requires a separate runtime login. Option **2** remains independent and uses SQLite. The scheduler publishes valid headline links and queues the PDF separately. PDF extraction and admin review require the app.
 
 ## First run on Windows
 Install Python 3.12 with the Python Launcher and Node.js 24 with npm. Download the ZIP from GitHub, extract all files and open the folder containing this README. Double-click **Start-Windows.cmd**. First startup requires internet and can take a few minutes. Keep the terminal open.
 
 1. Press **1** for a practice website. Try searching and saving an exam. Open the review desk and use the temporary reviewer token from the terminal.
-2. Press **2** for local monitoring. This opens the review desk. Refresh the queue after the first poll. Public pages are empty until you approve real records. The worker checks SSC every 15 minutes and BPSC and NTA every 30 minutes after a successful poll. OCR of scans requires Poppler and Tesseract on PATH. For bilingual OCR install Hindi and English data and set OCR_LANG=hin+eng.
+2. Press **2** for local monitoring. This opens the review desk. Refresh the queue after the first poll. Refresh the homepage after a successful scan to see automatic listings. The worker checks SSC every 15 minutes and BPSC and NTA every 30 minutes after a successful poll. OCR of scans requires Poppler and Tesseract on PATH. For bilingual OCR install Hindi and English data and set OCR_LANG=hin+eng.
 3. Stop the app using Ctrl+C. The temporary token changes each time. Modes 1 and 2 use local SQLite in separate directories. Student sync is optional in mode 2. The launcher keeps AI disabled by default. Local processes stop when the launcher closes or the laptop sleeps.
 
 If running manually instead, open PowerShell in the extracted folder. Add --live to the last command for monitoring.
@@ -43,7 +49,7 @@ STUDENT_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 STUDENT_PUBLISHABLE_KEY=sb_publishable_REPLACE_ME
 ```
 
-Restart the launcher, choose 2 and visit http://127.0.0.1:3000/saved. Enable email sign-in in Supabase and check the confirmation Site URL before registering. If asked, confirm the email and return to Saved to sign in. Live notices require reviewer approval before they appear. Choose **Refresh saved** to load edits from another device. If an update conflicts, refresh and review the newer status before retrying. Signing out restores the separate guest list. Practice and offline previews always use guest storage.
+Restart the launcher, choose 2 and visit http://127.0.0.1:3000/saved. Enable email sign-in in Supabase and check the confirmation Site URL before registering. If asked, confirm the email and return to Saved to sign in. Auto-published links are labeled separately from reviewed entries. Choose **Refresh saved** to load edits from another device. If an update conflicts, refresh and review the newer status before retrying. Signing out restores the separate guest list. Practice and offline previews always use guest storage.
 
 ## Try the review workflow
 1. On the home page filter by SSC, save an exam and inspect the saved list. Open the graduate sample to see a deadline change.

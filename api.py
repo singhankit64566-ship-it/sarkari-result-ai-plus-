@@ -68,14 +68,17 @@ def queue(page: int = 1, status: str = "", search: str = ""):
     if (
         not 1 <= page <= 100000
         or len(search) > 120
-        or status not in ("", "pending", "published", "rejected", "withdrawn")
+        or status
+        not in ("", "pending", "published", "rejected", "withdrawn", "automatic")
     ):
         raise HTTPException(422, "Invalid queue filters")
     size = 25
-    criteria = " from notices n left join (select distinct notice,slug from events) e on n.id=e.notice left join holds h on h.slug=e.slug and h.demo=n.demo where n.demo=?"
+    criteria = " from notices n left join (select notice,slug,min(case when id=notice then 1 else 0 end) as automatic from events group by notice,slug) e on n.id=e.notice left join holds h on h.slug=e.slug and h.demo=n.demo where n.demo=?"
     args = [demo()]
     if status == "withdrawn":
         criteria += " and h.slug is not null"
+    elif status == "automatic":
+        criteria += " and n.id=e.notice and e.automatic=1 and h.slug is null"
     elif status:
         criteria += " and n.status=? and h.slug is null"
         args.append(status)
@@ -112,7 +115,7 @@ def queue(page: int = 1, status: str = "", search: str = ""):
                 demo(),
             ),
             notices=q(
-                "select n.id,n.org,n.title,n.status,e.slug,h.reason"
+                "select n.id,n.org,n.title,n.status,e.slug,e.automatic,h.reason"
                 + criteria
                 + " order by case when n.status='pending' then 0 else 1 end,n.created desc,n.id limit ? offset ?",
                 *args,

@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 const info: Record<string, string> = {
   About:
-    "SarkariPulse AI is an independent examination guide. We collect public SSC, BPSC and NTA notices and require human review before publication.",
+    "SarkariPulse AI is an independent examination guide. We automatically list SSC, BPSC and NTA headlines and source links. Reviewers check additional details before publishing them.",
   Privacy:
     "Guests store progress in this browser. Signed-in users store their email with Supabase Auth and sync saved exam IDs, status and deadline reminders to their account. Birth dates stay in the eligibility form. Remove cloud records using the bookmark control while signed in. Clearing site data only removes local records. We do not ask for identity documents.",
   Disclaimer:
@@ -249,14 +249,28 @@ export default function Portal({
             <article className="card detail">
               <div className="bar">
                 <span className="kicker">
-                  <ShieldCheck size={17} />
-                  {data.demo ? "Sample" : "Human reviewed"} · {n.org} ·{" "}
-                  {n.stage}
+                  {n.automatic ? (
+                    <FileText size={17} />
+                  ) : (
+                    <ShieldCheck size={17} />
+                  )}
+                  {data.demo
+                    ? "Sample"
+                    : n.automatic
+                      ? "Auto-published"
+                      : "Human reviewed"}{" "}
+                  · {n.org} · {n.stage}
                 </span>
                 {mark(n)}
               </div>
               <h1>{n.name}</h1>
-              <p>{n.title}</p>
+              {n.name !== n.title && <p>{n.title}</p>}
+              {n.automatic && (
+                <p>
+                  This headline came from the official board and has not been
+                  reviewed. Check the original PDF before acting.
+                </p>
+              )}
               <small>
                 Published {date(n.ts / 1000)} · Source checked{" "}
                 {data.demo
@@ -286,7 +300,7 @@ export default function Portal({
                   </div>
                 </section>
               ))}
-              {!Object.keys(n.facts).length && (
+              {!n.automatic && !Object.keys(n.facts).length && (
                 <p>See the source document for full conditions and dates.</p>
               )}
               {n.links.map((url, i) => (
@@ -301,7 +315,8 @@ export default function Portal({
               {exam.map((v, i) => (
                 <details className="history" key={v.id}>
                   <summary>
-                    {date(v.ts / 1000)} · {v.stage}{" "}
+                    {date(v.ts / 1000)} ·{" "}
+                    {v.automatic ? "Auto-published" : v.stage}{" "}
                     {day(v) && " · Deadline " + date(day(v))}
                   </summary>
                   <p>{v.title}</p>
@@ -468,7 +483,7 @@ export default function Portal({
                         ? "No saved exams yet"
                         : all.length
                           ? "No matching notices"
-                          : "No reviewed notices yet"}
+                          : "No notices yet"}
                     </h3>
                     {(savedOnly && !saved.length) || !all.length ? (
                       <a href="/">Browse home →</a>
@@ -493,7 +508,7 @@ export default function Portal({
                               <span
                                 className={"tag t" + stages.indexOf(v.stage)}
                               >
-                                {v.stage}
+                                {v.automatic ? "Auto-published" : v.stage}
                               </span>{" "}
                               {date(v.ts / 1000)}
                             </small>

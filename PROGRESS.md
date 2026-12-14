@@ -16,3 +16,6 @@ Applied student_progress to the selected Supabase project. Verified grants and R
 
 ## 0.5.0
 The designated Supabase project has private_monitor_extensions, monitor_queue and private_schedule applied. Initial listing checks queued 30 SSC, 9 BPSC and 20 NTA jobs. All three schedules were active. See CLOUD.md for verification. The OCR and review worker still needs a restricted login and always-on hosting for continuous operation. No website was deployed.
+
+## 0.6.0
+Applied auto_bulletins and normalize_headlines and refreshed the NTA entries. The private catalog contains 59 auto-published pages. Website hosting and restricted worker setup are still separate. Open the review desk on the matching database to withdraw or restore listings. No paid deployment.

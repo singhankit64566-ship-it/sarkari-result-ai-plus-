@@ -364,7 +364,7 @@ def test_nta_window_and_daily_recheck(monkeypatch):
         w, "fetch", lambda _: '<a href="/Download/Notice/test.pdf">Test 1</a>'
     )
     calls = []
-    monkeypatch.setattr(w, "ingest", lambda org, row: calls.append(row))
+    monkeypatch.setattr(w, "ingest", lambda org, row, jid: calls.append(row))
     with w.db() as q:
         q("update sources set due=?", clock + 200000)
         q("update jobs set due=?", clock + 200000)
@@ -417,3 +417,37 @@ def test_managed_config(monkeypatch):
     monkeypatch.setattr(w, "db", fixture_db)
     monkeypatch.setenv("PULSE_DB_MODE", "managed")
     w.step()
+
+
+def test_auto_publish_and_sticky_withdrawal(monkeypatch):
+    title = "Admit card release for sample test"
+    url = "https://nta.ac.in/Download/Notice/fixture.pdf"
+
+    def listing(title):
+        return f'<content>{title} &nbsp;</content><a href="{url}">Read More&nbsp;</a>'
+
+    with pytest.raises(ValueError):
+        w.parse("NTA", f'<a href="{url}">Read More&nbsp;</a>')
+    monkeypatch.setattr(w, "fetch", lambda _: listing(title))
+    assert w.poll("NTA") == 1
+    assert w.poll("NTA") == 1
+
+    def visible():
+        return [g for g in api.catalog()["items"] if url in g[0]["links"]]
+
+    assert len(visible()) == 1 and len(visible()[0]) == 1
+    n = visible()[0][0]
+    assert n["automatic"] and not n["facts"] and n["title"] == title
+    path = "/api/admin/visibility/" + n["notice"]
+    action = {"withdraw": True, "reason": "Mistaken announcement"}
+    assert client.post(path, json=action).status_code == 401
+    assert client.post(path, json=action, headers=auth).status_code == 200
+    monkeypatch.setattr(w, "fetch", lambda _: listing(title + " corrected"))
+    assert w.poll("NTA") == 1 and not visible()
+    assert api.queue(status="withdrawn", search=title)["total"] == 1
+    assert (
+        client.post(path, json={**action, "withdraw": False}, headers=auth).status_code
+        == 200
+    )
+    assert visible()[0][0]["title"] == title
+    assert api.queue(status="automatic", search=title)["total"] == 1

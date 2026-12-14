@@ -24,3 +24,6 @@ Added bilingual label recognition, document and page references, conflicting val
 
 # 0.5.0 • 2026-12-14
 Added private Supabase scheduling and listing capture for SSC, BPSC and NTA. Added NTA to local monitoring and search. Suppressed repeated downloads for completed jobs for 24 hours. Added cloud queue processing to the Windows launcher, a local model option and review desk queue counters.
+
+# 0.6.0 • 2026-12-14
+Added automatic publication of official board headlines and PDF links in managed and local modes. Fixed generic NTA button titles and multiline SSC titles. Added the automatic queue filter and quick removal and restoration. PDF extraction stays separate from the public headline.

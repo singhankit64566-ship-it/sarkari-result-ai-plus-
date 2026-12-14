@@ -3,6 +3,7 @@ import { Excerpts, Suggestions, Candidate, SourceText } from "./Excerpts";
 import { useState } from "react";
 import { Fact, stages } from "../data";
 type N = {
+  automatic?: boolean;
   reason?: string;
   slug?: string;
   id: string;
@@ -44,6 +45,8 @@ type Review = {
   }[];
   entry: {
     name: string;
+    automatic?: boolean;
+    links?: string[];
     slug: string;
     stage: string;
     facts: Record<string, Fact>;
@@ -173,6 +176,22 @@ export default function Admin() {
             <section className="review">
               <article className="card">
                 <h2>{review.notice.title}</h2>
+                {e.automatic && (
+                  <>
+                    <p>
+                      Auto-published from the official board. You can remove it
+                      immediately, even while the PDF is waiting for processing.
+                    </p>
+                    {!review.docs.length &&
+                      e.links?.map((url, index) => (
+                        <p key={url}>
+                          <a href={url} target="_blank" rel="noreferrer">
+                            Open official PDF {index + 1} ↗
+                          </a>
+                        </p>
+                      ))}
+                  </>
+                )}
                 <Excerpts
                   shown={shown}
                   setShown={setShown}
@@ -390,7 +409,7 @@ export default function Admin() {
                   I checked the original and every claim.
                 </label>
                 <button
-                  disabled={!confirmed}
+                  disabled={!confirmed || !review.docs.length}
                   onClick={() =>
                     decide(
                       review.notice.status === "published"
@@ -434,11 +453,15 @@ export default function Admin() {
                   onChange={(event) => setStatus(event.target.value)}
                 >
                   <option value="">All statuses</option>
-                  {["pending", "published", "withdrawn", "rejected"].map(
-                    (t) => (
-                      <option key={t}>{t}</option>
-                    ),
-                  )}
+                  {[
+                    "pending",
+                    "published",
+                    "automatic",
+                    "withdrawn",
+                    "rejected",
+                  ].map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
                 </select>
                 <button>Find notices</button>
               </form>
@@ -466,20 +489,58 @@ export default function Admin() {
                 </p>
               )}
               {queue.notices.map((n) => (
-                <button
-                  className="item"
-                  key={n.id}
-                  disabled={n.status === "rejected"}
-                  onClick={() =>
-                    run(async () => {
-                      C(false);
-                      setReason("");
-                      R(await request("/" + n.id));
-                    })
-                  }
-                >
-                  {n.org} · {n.reason ? "withdrawn" : n.status} — {n.title}
-                </button>
+                <div key={n.id} className="queueListing">
+                  <button
+                    className="item"
+                    key={n.id}
+                    disabled={n.status === "rejected"}
+                    onClick={() =>
+                      run(async () => {
+                        C(false);
+                        setReason("");
+                        R(await request("/" + n.id));
+                      })
+                    }
+                  >
+                    {n.org} ·{" "}
+                    {n.reason
+                      ? "withdrawn"
+                      : n.automatic
+                        ? "auto-published"
+                        : n.status}{" "}
+                    — {n.title}
+                  </button>
+                  {n.status === "published" && (
+                    <button
+                      className="btn moderation"
+                      disabled={msg === "Working…"}
+                      onClick={() => {
+                        const withdraw = !n.reason;
+                        if (
+                          !window.confirm(
+                            (withdraw
+                              ? "Remove this notice and its history from the website?"
+                              : "Restore this notice and its history?") +
+                              "\n\n" +
+                              n.title,
+                          )
+                        )
+                          return;
+                        run(async () => {
+                          await request("/visibility/" + n.id, {
+                            withdraw,
+                            reason: withdraw
+                              ? "Removed by admin from notice queue"
+                              : "Restored by admin from notice queue",
+                          });
+                          await load();
+                        });
+                      }}
+                    >
+                      {n.reason ? "Restore notice" : "Remove from website"}
+                    </button>
+                  )}
+                </div>
               ))}
               <h3>Failed jobs</h3>
               {queue.jobs.map((j) => (

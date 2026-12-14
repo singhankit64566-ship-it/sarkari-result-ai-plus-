@@ -1,6 +1,7 @@
 export type Fact = { value: string; quote: string; page: number; doc: number };
 export type Notice = {
   id: string;
+  automatic?: boolean;
   slug: string;
   name: string;
   org: string;

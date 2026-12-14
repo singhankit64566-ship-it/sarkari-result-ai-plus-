@@ -1,10 +1,10 @@
-# Private monitoring • 0.5.0
+# Private monitoring • 0.6.0
 
 ## What runs independently
 
 The designated Supabase database runs private jobs for SSC, BPSC and NTA. The jobs check the due time every five minutes at staggered offsets. After a successful listing check SSC waits at least 15 minutes and the others wait at least 30 minutes. Allow up to another five minutes for the next scheduler tick. Failures back off with jitter up to about six hours. A paused project or inaccessible source stops fresh results.
 
-Each poll reads the official listing, validates links and inserts jobs into the private queue. The feeds are bounded to 30 SSC rows and 20 distinct matching PDF links per HTML board. The first scan includes older listings. A fresh listing can be missed outside these windows. Completed listings are eligible for another PDF check after a day while still listed. Unchanged, pending or exhausted jobs are not duplicated.
+Each poll reads the official listing, validates links and inserts jobs into the private queue. The feeds are bounded to 30 SSC rows and 20 distinct matching PDF links per HTML board. The first scan includes older listings. Generic titles and untrusted links do not qualify for automatic publication. A fresh listing can be missed outside these windows. Completed listings are eligible for another PDF check after a day while still listed. Unchanged, pending or exhausted jobs are not duplicated.
 
 Run supabase/monitor_status.sql in the Supabase SQL Editor. Compare last_success_ist with next_due_ist and look for errors. A successful timer can mean the board was not due. Inspect queued headlines with this read-only query.
 
@@ -13,7 +13,7 @@ select org, payload::jsonb->>'title' as title, payload::jsonb->'links' as links
 from sarkaripulse.jobs order by due desc limit 60;
 ```
 
-Only the Python worker downloads and extracts PDFs, optionally calls a model and creates drafts. It needs a persistent private archive. Public pages only show reviewer-approved entries. The cloud scheduler cannot publish. No email or Telegram messages are sent.
+Only the Python worker downloads and extracts PDFs, optionally calls a model and creates drafts. It needs a persistent private archive. The scheduler publishes official headlines and source links automatically, without waiting for the worker. Only reviewed entries include structured details. The app must be connected to the same database to display these listings. No email or Telegram messages are sent.
 
 ## Windows setup
 
