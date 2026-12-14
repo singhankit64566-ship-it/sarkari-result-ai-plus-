@@ -90,10 +90,10 @@ def init():
             for stmt in migration.read_text().split(";"):
                 if stmt.strip():
                     q(stmt)
-        for org in ["SSC", "BPSC"]:
+        for org in ["SSC", "BPSC", "NTA"]:
             q("insert into sources(org) values(?) on conflict do nothing", org)
         if os.getenv("DATABASE_URL"):
-            for name in "sources polls cache artifacts jobs notices attachments events audit inference holds decision_notes".split():
+            for name in "sources polls cache artifacts jobs notices attachments events audit inference holds decision_notes processed_jobs".split():
                 q(f"ALTER TABLE {name} ENABLE ROW LEVEL SECURITY")
                 q(f"REVOKE ALL ON TABLE {name} FROM PUBLIC")
 

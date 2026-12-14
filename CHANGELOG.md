@@ -21,3 +21,6 @@ Added bilingual label recognition, document and page references, conflicting val
 # 0.4.0 • 2026-12-13
 - Added optional student registration, sign-in, separate guest bookmarks, saved application sync and conflict detection.
 - Added job-specific age and education checks, explicit category allowances and a clear-answers control. Updated practice examples.
+
+# 0.5.0 • 2026-12-14
+Added private Supabase scheduling and listing capture for SSC, BPSC and NTA. Added NTA to local monitoring and search. Suppressed repeated downloads for completed jobs for 24 hours. Added cloud queue processing to the Windows launcher, a local model option and review desk queue counters.

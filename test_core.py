@@ -346,3 +346,74 @@ def test_wrapped_subject_and_uncertain_scan():
     assert c["value"] == "Tentative answer keys\nfor exam A." and c["quote"] in text
     assert "deadline" not in result["fields"]
     assert len(result["uncertain"]) == 1 and not result["uncertain"][0]["value"]
+
+
+def test_nta_window_and_daily_recheck(monkeypatch):
+    html = (
+        '<a href="https://elsewhere.invalid/Download/Notice/other.pdf">Other</a>'
+        + "".join(
+            f'<a href="/Download/Notice/{i}.pdf"><b>Exam {i}</b></a>' for i in range(35)
+        )
+    )
+    assert len(w.parse("NTA", html)) == 20
+    with pytest.raises(ValueError):
+        w.safe("NTA", "https://nta.ac.in/Download/Notice/%2e%2e/a.pdf")
+    clock = 1800000000
+    monkeypatch.setattr(w, "now", lambda: clock)
+    monkeypatch.setattr(
+        w, "fetch", lambda _: '<a href="/Download/Notice/test.pdf">Test 1</a>'
+    )
+    calls = []
+    monkeypatch.setattr(w, "ingest", lambda org, row: calls.append(row))
+    with w.db() as q:
+        q("update sources set due=?", clock + 200000)
+        q("update jobs set due=?", clock + 200000)
+    assert w.poll("NTA") == 1
+    w.step()
+    assert len(calls) == 1
+    w.poll("NTA")
+    w.step()
+    assert len(calls) == 1
+    clock += 86401
+    w.step()
+    assert len(calls) == 2
+
+
+def test_managed_config(monkeypatch):
+    import preview
+
+    host = "db." + "a" * 20 + ".supabase.co"
+    uri = f"postgresql://pulse_worker:fixture@{host}:5432/postgres?sslmode=verify-full"
+    env = preview.local_env(True)
+    assert preview.managed_env(env, uri)["PULSE_DB_MODE"] == "managed"
+    assert "DATABASE_URL" not in env
+    for bad in [
+        uri.replace("pulse_worker", "postgres"),
+        uri.replace("verify-full", "disable"),
+        uri + "&hostaddr=127.0.0.1",
+        uri.replace(host, "other.invalid"),
+    ]:
+        with pytest.raises(SystemExit):
+            preview.managed_env(env, bad)
+    with w.db() as q:
+        q("update sources set due=0")
+        q("update jobs set due=?", w.now() + 500)
+
+    def never_poll(org):
+        raise AssertionError(org)
+
+    monkeypatch.setattr(w, "poll", never_poll)
+    import contextlib
+
+    @contextlib.contextmanager
+    def fixture_db():
+        with monkeypatch.context() as m:
+            m.setenv("PULSE_DB_MODE", "local")
+            from db import db
+
+            with db() as q:
+                yield q
+
+    monkeypatch.setattr(w, "db", fixture_db)
+    monkeypatch.setenv("PULSE_DB_MODE", "managed")
+    w.step()

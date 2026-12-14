@@ -97,7 +97,11 @@ def queue(page: int = 1, status: str = "", search: str = ""):
             page=page,
             total=total,
             size=size,
-            sources=[] if demo() else q("select * from sources"),
+            sources=[]
+            if demo()
+            else q(
+                "select s.*,(select count(*) from jobs j where j.org=s.org and j.attempts<5) as queued,(select count(*) from jobs j where j.org=s.org and j.attempts>=5) as failed from sources s order by s.org"
+            ),
             jobs=[]
             if demo()
             else q(

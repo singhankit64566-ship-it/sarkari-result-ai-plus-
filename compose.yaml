@@ -18,6 +18,7 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL:-}
       PULSE_DB_MODE: ${PULSE_DB_MODE:-local}
+      DEMO: ${DEMO:-0}
       OCR_LANG: ${OCR_LANG:-hin+eng}
       AI_URL: ${AI_URL:-}
       AI_KEY: ${AI_KEY:-}

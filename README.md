@@ -1,12 +1,16 @@
-# SarkariPulse AI • 0.4.0
+# SarkariPulse AI • 0.5.0
 A local pilot for Indian exam notices. The Next.js site shows only reviewer-published events in live mode. Nothing here deploys an external service automatically. See TEST_REPORT.md and BUGS.md before use.
+
+## Cloud monitoring
+
+See [CLOUD.md](CLOUD.md) for the schedule, status SQL, optional local AI and restricted worker setup. Option **3** processes the private cloud queue. It requires a separate runtime login. Option **2** remains independent and uses SQLite. The monitoring service only queues listing metadata. PDF extraction and admin review require the app.
 
 ## First run on Windows
 Install Python 3.12 with the Python Launcher and Node.js 24 with npm. Download the ZIP from GitHub, extract all files and open the folder containing this README. Double-click **Start-Windows.cmd**. First startup requires internet and can take a few minutes. Keep the terminal open.
 
 1. Press **1** for a practice website. Try searching and saving an exam. Open the review desk and use the temporary reviewer token from the terminal.
-2. Press **2** for local monitoring. This opens the review desk. Refresh the queue after the first poll. Public pages are empty until you approve real records. The worker checks SSC every 15 minutes and BPSC every 30 minutes after a successful poll. OCR of scans requires Poppler and Tesseract on PATH. For bilingual OCR install Hindi and English data and set OCR_LANG=hin+eng.
-3. Stop the app using Ctrl+C. The temporary token changes each time. Both modes use local SQLite in separate directories. Student sync is optional in mode 2. Both modes keep AI providers disabled in the launcher. Monitoring stops when the launcher closes or the laptop sleeps.
+2. Press **2** for local monitoring. This opens the review desk. Refresh the queue after the first poll. Public pages are empty until you approve real records. The worker checks SSC every 15 minutes and BPSC and NTA every 30 minutes after a successful poll. OCR of scans requires Poppler and Tesseract on PATH. For bilingual OCR install Hindi and English data and set OCR_LANG=hin+eng.
+3. Stop the app using Ctrl+C. The temporary token changes each time. Modes 1 and 2 use local SQLite in separate directories. Student sync is optional in mode 2. The launcher keeps AI disabled by default. Local processes stop when the launcher closes or the laptop sleeps.
 
 If running manually instead, open PowerShell in the extracted folder. Add --live to the last command for monitoring.
 
@@ -48,7 +52,7 @@ Restart the launcher, choose 2 and visit http://127.0.0.1:3000/saved. Enable ema
 4. For a fresh preview use a new practice directory. Sample dates are relative to the first seed.
 
 ## Real sources
-Follow DEPLOYMENT.md for private operation. In live mode initialize with python db.py and run python smoke.py to poll both sources and process the first queued PDF per source. A persistent python worker.py processes the rest. Review all OCR and structured claims against original PDFs. Do not republish original PDFs without permission. There are no packaged government documents, accounts or default login credentials.
+Follow DEPLOYMENT.md for private operation. In live mode initialize with python db.py and run python smoke.py to poll all three sources and process the first queued PDF per source. A persistent python worker.py processes the rest. Review all OCR and structured claims against original PDFs. Do not republish original PDFs without permission. There are no packaged government documents, accounts or default login credentials.
 
 ## Code map
 - worker.py, extract.py and evidence.py handle sources, document processing and evidence.

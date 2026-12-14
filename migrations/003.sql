@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS processed_jobs(id TEXT PRIMARY KEY, processed BIGINT NOT NULL);

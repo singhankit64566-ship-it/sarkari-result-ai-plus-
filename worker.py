@@ -7,17 +7,26 @@ from evidence import suggest
 feeds = {
     "SSC": "https://ssc.gov.in/api/general-website/portal/notice-boards?page=1&limit=20&contentType=notice-boards&key=createdAt&order=DESC&isAttachment=true&language=english&attributes=id,headline,examId,contentType,startDate,endDate,language,createdAt",
     "BPSC": "https://bpsc.bihar.gov.in/",
+    "NTA": "https://nta.ac.in/",
 }
 
 
 def safe(org, u):
     p = url.urlsplit(u)
-    prefix = "/api/attachment/" if org == "SSC" else "/wp-content/uploads/"
+    prefix = {
+        "SSC": "/api/attachment/",
+        "BPSC": "/wp-content/uploads/BPSC_content/Notices/",
+        "NTA": "/Download/Notice/",
+    }[org]
     if (
         p.scheme != "https"
         or p.netloc != url.urlsplit(feeds[org]).netloc
         or not p.path.startswith(prefix)
+        or p.query
+        or p.fragment
         or ".." in url.unquote(p.path)
+        or chr(92) in url.unquote(p.path)
+        or any(ch in p.path.lower() for ch in ("%25", "%2f", "%00", "%0a", "%0d"))
         or not p.path.lower().endswith(".pdf")
     ):
         raise ValueError("Unexpected document URL")
@@ -49,10 +58,14 @@ def parse(org, b):
     else:
         for a in BeautifulSoup(b, "html.parser").select("a[href]"):
             u = url.urljoin(feeds[org], a["href"])
-            if "/BPSC_content/Notices/" in u and u.lower().endswith(".pdf"):
-                title = a.get_text(" ", strip=True)
-                if title:
-                    items[u] = dict(key=u, title=title, links=[safe(org, u)])
+            try:
+                safe(org, u)
+            except ValueError:
+                continue
+            title = a.get_text(" ", strip=True) or u.rsplit("/", 1)[-1]
+            items.setdefault(u, dict(key=u, title=title[:2000], links=[u]))
+            if len(items) >= 20:
+                break
     if not items:
         raise ValueError("No supported announcements")
     return list(items.values())
@@ -94,11 +107,14 @@ def poll(org):
         with db() as q:
             for i, row in enumerate(rows):
                 q(
-                    "insert into jobs(id,org,payload,due) values(?,?,?,?) on conflict do nothing",
-                    sha(dump([org, row]).encode()),
+                    "insert into jobs(id,org,payload,due) select ?,?,?,? where not exists "
+                    "(select 1 from processed_jobs where id=? and processed>?) on conflict do nothing",
+                    (jid := sha(dump([org, row]).encode())),
                     org,
                     dump(row),
                     now() + i * 8,
+                    jid,
+                    now() - 86400,
                 )
             q(
                 "update sources set checked=?,success=?,failures=0,error=NULL,due=? where org=?",
@@ -183,10 +199,12 @@ def ingest(org, row):
 
 
 def step():
-    with db() as q:
-        due = q("select org from sources where due<=?", now())
-    for s in due:
-        poll(s["org"])
+    # Managed databases already schedule their own feed checks.
+    if os.getenv("PULSE_DB_MODE") != "managed":
+        with db() as q:
+            due = q("select org from sources where due<=?", now())
+        for s in due:
+            poll(s["org"])
     with db() as q:
         jobs = q(
             "select * from jobs where due<=? and attempts<5 order by due limit 1", now()
@@ -196,6 +214,11 @@ def step():
         try:
             ingest(j["org"], json.loads(j["payload"]))
             with db() as q:
+                q(
+                    "insert into processed_jobs(id,processed) values(?,?) on conflict(id) do update set processed=excluded.processed",
+                    j["id"],
+                    now(),
+                )
                 q("delete from jobs where id=?", j["id"])
         except Exception as e:
             with db() as q:
@@ -208,6 +231,8 @@ def step():
 
 
 if __name__ == "__main__":
+    if os.getenv("DEMO") == "1":
+        sys.exit("Monitoring is disabled in practice mode")
     init()
     while True:
         step()

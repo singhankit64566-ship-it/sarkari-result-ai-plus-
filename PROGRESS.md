@@ -13,3 +13,6 @@ Reviewers can select candidate facts from local extracted text across all attach
 
 ## 0.4.0
 Applied student_progress to the selected Supabase project. Verified grants and RLS there. Tested student isolation on temporary PostgreSQL and sign-in against simulated account responses. Added a local eligibility form for Jobs. Next work includes private end-to-end email testing, account recovery and deletion, Hindi summaries and the hosted worker. No public launch or provider messaging.
+
+## 0.5.0
+The designated Supabase project has private_monitor_extensions, monitor_queue and private_schedule applied. Initial listing checks queued 30 SSC, 9 BPSC and 20 NTA jobs. All three schedules were active. See CLOUD.md for verification. The OCR and review worker still needs a restricted login and always-on hosting for continuous operation. No website was deployed.

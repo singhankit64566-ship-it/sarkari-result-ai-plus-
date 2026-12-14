@@ -1,4 +1,4 @@
-"""Local launcher. Never uses the hosted database or calls an AI provider."""
+"""Practice, local monitoring or explicitly selected managed review."""
 
 import argparse
 import hashlib
@@ -36,6 +36,42 @@ def local_env(live):
         ):
             del env[key]
     return env
+
+
+def managed_env(env, uri):
+    from psycopg.conninfo import conninfo_to_dict
+    import re
+
+    try:
+        opts = conninfo_to_dict(uri)
+        host = opts.get("host", "")
+        user = opts.get("user", "")
+        if (
+            not re.fullmatch(
+                r"(db\.[a-z0-9]{20}\.supabase\.co|[a-z0-9-]+\.pooler\.supabase\.com)",
+                host,
+            )
+            or not re.fullmatch(r"pulse_worker(\.[a-z0-9]{20})?", user)
+            or opts.get("port", "5432") != "5432"
+            or not opts.get("password")
+            or opts.get("dbname") != "postgres"
+            or opts.get("sslmode") != "verify-full"
+            or set(opts)
+            - {"user", "password", "host", "port", "dbname", "sslmode", "sslrootcert"}
+        ):
+            raise ValueError()
+    except Exception:
+        raise SystemExit(
+            "Use the restricted pulse_worker session URL with verified TLS. See DEPLOYMENT.md."
+        ) from None
+    return dict(
+        env,
+        PULSE_DB_MODE="managed",
+        DATABASE_URL=uri,
+        DATA_DIR="data/managed",
+        DEMO="0",
+        PGCONNECT_TIMEOUT="12",
+    )
 
 
 def check_ports():
@@ -91,13 +127,44 @@ def main():
     parser.add_argument(
         "--open", action="store_true", help="Open the local site in your browser"
     )
+    parser.add_argument(
+        "--managed",
+        action="store_true",
+        help="Process the private Supabase queue with a restricted runtime login",
+    )
+    parser.add_argument(
+        "--local-model", help="Optional model already running at 127.0.0.1:11434"
+    )
     args = parser.parse_args()
+    if args.managed and args.live:
+        parser.error("Choose one monitoring mode")
+    if args.managed:
+        args.live = True
+    if args.local_model and not args.live:
+        parser.error("Practice mode does not use a model")
     os.chdir(ROOT)
     check_ports()
     env = local_env(args.live)
     build(env)
+    backend = env
+    if args.managed:
+        import getpass
+
+        backend = managed_env(
+            env, getpass.getpass("Private pulse_worker session URL (hidden): ").strip()
+        )
+    worker_env = backend
+    if args.local_model:
+        worker_env = dict(
+            backend,
+            AI_URL="http://127.0.0.1:11434/v1/chat/completions",
+            AI_KEY="local",
+            AI_MODEL=args.local_model,
+            AI_DAY="40",
+            AI_MONTH="500",
+        )
     subprocess.run(
-        [sys.executable, "db.py" if args.live else "demo.py"], env=env, check=True
+        [sys.executable, "db.py" if args.live else "demo.py"], env=backend, check=True
     )
     token = secrets.token_urlsafe(36)
     children = []
@@ -114,7 +181,7 @@ def main():
                     "--port",
                     "8000",
                 ],
-                env=dict(env, ADMIN_TOKEN=token),
+                env=dict(backend, ADMIN_TOKEN=token),
             )
         )
         children.append(
@@ -139,10 +206,12 @@ def main():
                     "OCR tools missing. Text PDFs still work. Scans will need Poppler and Tesseract before retry."
                 )
             children.append(
-                subprocess.Popen([sys.executable, "-u", "worker.py"], env=env)
+                subprocess.Popen([sys.executable, "-u", "worker.py"], env=worker_env)
             )
         print(
-            "Local monitoring - check the review queue before publishing."
+            "Processing cloud jobs locally."
+            if args.managed
+            else "Local monitoring - check the review queue before publishing."
             if args.live
             else "Practice mode - sample notices only.",
             flush=True,

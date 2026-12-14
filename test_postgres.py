@@ -42,6 +42,7 @@ if __name__ == "__main__":
                 f"postgresql://pulse:{secret}@127.0.0.1:55489/postgres"
             )
             os.environ["DEMO"] = "1"
+            os.environ["DATA_DIR"] = tmp + "/archive"
             import demo
 
             demo.seed()
@@ -113,6 +114,9 @@ if __name__ == "__main__":
                 from student_db_check import check_students
 
                 check_students(conn)
+                from monitor_db_check import check_monitor
+
+                check_monitor(conn)
             os.environ["PULSE_DB_MODE"] = "managed"
             try:
                 api.init()
@@ -125,6 +129,9 @@ if __name__ == "__main__":
             )
             api.init()
             assert not api.catalog()["items"]
+            from monitor_db_check import exercise_managed_worker
+
+            exercise_managed_worker()
             demo.seed()
             assert len(api.catalog()["items"]) == 7
             api.visibility(

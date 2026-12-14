@@ -18,6 +18,7 @@ const pages = [
   "Contact",
   "SSC",
   "BPSC",
+  "NTA",
   ...stages,
 ];
 async function info({ params }: Props) {
@@ -38,7 +39,7 @@ export async function generateMetadata(props: Props) {
       " | SarkariPulse AI",
     description:
       exam?.[0].title ||
-      "Find SSC and BPSC announcements, review source documents and track application dates.",
+      "Find SSC, BPSC and NTA announcements, review source documents and track application dates.",
     alternates: { canonical: origin + url },
     robots: {
       index: !data.demo && !["Saved", "Dashboard", "Search"].includes(page),

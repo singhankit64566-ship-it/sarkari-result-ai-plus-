@@ -15,7 +15,14 @@ type Queue = {
   size: number;
   page: number;
   total: number;
-  sources: { org: string; success: number; error: string }[];
+  sources: {
+    org: string;
+    success: number;
+    error: string;
+    due: number;
+    queued: number;
+    failed: number;
+  }[];
   jobs: { id: string; org: string; error: string }[];
   audit: {
     id: string;
@@ -152,6 +159,11 @@ export default function Admin() {
                 {s.success
                   ? new Date(s.success * 1000).toLocaleString()
                   : "No successful poll"}{" "}
+                · {s.queued} queued · {s.failed} failed ·{" "}
+                {s.due
+                  ? "Next check due " +
+                    new Date(s.due * 1000).toLocaleTimeString()
+                  : "First check pending"}{" "}
                 {s.error}
               </span>
             ))}

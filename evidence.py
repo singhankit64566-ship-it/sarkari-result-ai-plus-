@@ -100,6 +100,7 @@ def suggest(digest, pages):
         r = httpx.post(
             endpoint,
             timeout=45,
+            trust_env=not endpoint.startswith("http://127.0.0.1:"),
             headers={"Authorization": "Bearer " + os.environ["AI_KEY"]},
             json=dict(
                 model=os.environ["AI_MODEL"],

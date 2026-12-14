@@ -34,3 +34,7 @@ Ten backend tests and disposable PostgreSQL tests passed. The managed startup ch
 - Next production build, TypeScript and eligibility assertions passed. Checks include birthday boundaries, invalid dates, Hindi degree labels, missing facts and conflicting age allowances.
 - Run python browser_accounts.py after the web build with ports 3000 and 8000 free. Chromium used intercepted account requests and a synthetic local catalog. Checked signup instructions, sign-in, save, reload, concurrent change, refresh, deletion, sign-out and guest separation at 320 and 1366 px. Real email delivery and hosted session refresh remain untested.
 - Practice browser suite passed including eligibility and clearing answers. Rebuilt the offline HTML and opened the sample eligibility form in Chromium.
+
+## 0.5.0 verification • 14 December 2026
+16 Python tests passed, including the NTA window, daily recheck and managed configuration. Temporary PostgreSQL exercised the monitor SQL with synthetic responses for each board and checked duplicate, failed and early polls. The Next production build, TypeScript, eligibility tests, practice suite, mocked account suite and offline build passed. Inspected the admin counters at 320 and 1366 px using an empty temporary database. Windows execution, the actual restricted hosted login and live model inference remain unverified.
+A disposable restricted PostgreSQL login also processed three SQL-generated jobs through Python using a synthetic PDF. All three appeared in the pending review queue and the public catalog stayed empty.

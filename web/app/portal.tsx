@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 const info: Record<string, string> = {
   About:
-    "SarkariPulse AI is an independent examination guide. We collect public SSC and BPSC notices and require human review before publication.",
+    "SarkariPulse AI is an independent examination guide. We collect public SSC, BPSC and NTA notices and require human review before publication.",
   Privacy:
     "Guests store progress in this browser. Signed-in users store their email with Supabase Auth and sync saved exam IDs, status and deadline reminders to their account. Birth dates stay in the eligibility form. Remove cloud records using the bookmark control while signed in. Clearing site data only removes local records. We do not ask for identity documents.",
   Disclaimer:
@@ -42,7 +42,7 @@ export default function Portal({
   exam?: Notice[];
 }) {
   const [query, Q] = useState(""),
-    [org, O] = useState(["BPSC", "SSC"].includes(page) ? page : ""),
+    [org, O] = useState(["BPSC", "SSC", "NTA"].includes(page) ? page : ""),
     [stage, S] = useState(stages.includes(page) ? page : ""),
     [extra, X] = useState(["State", "Qualification"].includes(page)),
     [state, T] = useState(""),
@@ -433,7 +433,7 @@ export default function Portal({
                 </div>
                 {extra && (
                   <div className="filters">
-                    {select("All boards", org, O, ["SSC", "BPSC"])}
+                    {select("All boards", org, O, ["SSC", "BPSC", "NTA"])}
                     {select("All states", state, T, [
                       ...new Set(
                         all.map((v) => v.facts.state?.value).filter(Boolean),
@@ -554,11 +554,13 @@ export default function Portal({
                 <section className="card">
                   <h3>Explore by</h3>
                   <div className="links">
-                    {["State", "Qualification", "SSC", "BPSC"].map((t) => (
-                      <a key={t} href={route(t)}>
-                        {t}
-                      </a>
-                    ))}
+                    {["State", "Qualification", "SSC", "BPSC", "NTA"].map(
+                      (t) => (
+                        <a key={t} href={route(t)}>
+                          {t}
+                        </a>
+                      ),
+                    )}
                   </div>
                 </section>
               </aside>
